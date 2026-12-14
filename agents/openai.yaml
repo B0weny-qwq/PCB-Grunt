@@ -1,0 +1,3 @@
+interface:
+  display_name: "PCB Grunt"
+  short_description: "校验引脚分配、导出 CSV，求解 BGA 短扇出并核对实际铜线"

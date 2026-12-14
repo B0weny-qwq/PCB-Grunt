@@ -1,0 +1,124 @@
+{
+  "id": "jlc_6l_3313a",
+  "vendor": "JLCPCB",
+  "code": "JLC06161H-3313A",
+  "board_thickness_mm": 1.6,
+  "copper_layers": 6,
+  "pofv_free": true,
+  "description": "JLCPCB 6-layer 1.6mm controlled-impedance 3313A stackup (symmetric high-speed inner routing friendly) with free POFV via-in-pad.",
+  "design_rules": {
+    "min_trace_width_mm": 0.09,
+    "min_trace_width_mil": 3.5,
+    "safe_trace_width_mm": 0.1016,
+    "safe_trace_width_mil": 4.0,
+    "min_clearance_mm": 0.09,
+    "min_clearance_mil": 3.5,
+    "bga_neckdown_width_mm": 0.09,
+    "bga_neckdown_clearance_mm": 0.09,
+    "min_via_drill_mm": 0.15,
+    "recommended_via_drill_mm": 0.20,
+    "recommended_via_pad_mm": 0.35,
+    "pofv_via_drill_mm": 0.15,
+    "pofv_via_pad_mm": 0.25,
+    "via_z_delay_ps_per_mm": 6.8
+  },
+  "layers": [
+    {
+      "name": "F.Cu",
+      "jlceda_layer": 1,
+      "role": "SIGNAL",
+      "copper_oz": 1.0,
+      "thickness_mm": 0.035,
+      "er_eff": 3.15,
+      "prop_delay_ps_per_mm": 5.92
+    },
+    {
+      "name": "In1.Cu",
+      "jlceda_layer": 3,
+      "role": "GND",
+      "copper_oz": 0.5,
+      "thickness_mm": 0.0152,
+      "dielectric_above_mm": 0.0994,
+      "dielectric_above_er": 4.10,
+      "dielectric_type": "Prepreg 3313 (1x)"
+    },
+    {
+      "name": "In2.Cu",
+      "jlceda_layer": 4,
+      "role": "SIGNAL_POWER",
+      "copper_oz": 0.5,
+      "thickness_mm": 0.0152,
+      "dielectric_above_mm": 0.20,
+      "dielectric_above_er": 4.50,
+      "er_eff": 4.20,
+      "prop_delay_ps_per_mm": 6.84
+    },
+    {
+      "name": "In3.Cu",
+      "jlceda_layer": 5,
+      "role": "SIGNAL_POWER",
+      "copper_oz": 0.5,
+      "thickness_mm": 0.0152,
+      "dielectric_above_mm": 0.80,
+      "dielectric_above_er": 4.60,
+      "er_eff": 4.20,
+      "prop_delay_ps_per_mm": 6.84
+    },
+    {
+      "name": "In4.Cu",
+      "jlceda_layer": 6,
+      "role": "GND",
+      "copper_oz": 0.5,
+      "thickness_mm": 0.0152,
+      "dielectric_above_mm": 0.20,
+      "dielectric_above_er": 4.50,
+      "dielectric_type": "Core"
+    },
+    {
+      "name": "B.Cu",
+      "jlceda_layer": 2,
+      "role": "SIGNAL",
+      "copper_oz": 1.0,
+      "thickness_mm": 0.035,
+      "dielectric_above_mm": 0.0994,
+      "dielectric_above_er": 4.10,
+      "dielectric_type": "Prepreg 3313 (1x)",
+      "er_eff": 3.15,
+      "prop_delay_ps_per_mm": 5.92
+    }
+  ],
+  "impedance_profiles": {
+    "SE_50": {
+      "target_ohm": 50.0,
+      "outer_width_mil": 5.42,
+      "outer_width_mm": 0.1377,
+      "inner_width_mil": 4.50,
+      "inner_width_mm": 0.1143,
+      "notes": "Outer microstrip over 3313 PP; inner layers closely coupled to L2/L5 GND planes for reduced crosstalk."
+    },
+    "DIFF_90_USB": {
+      "target_ohm": 90.0,
+      "outer_width_mil": 4.58,
+      "outer_width_mm": 0.1163,
+      "outer_gap_mil": 5.0,
+      "outer_gap_mm": 0.1270,
+      "inner_width_mil": 4.00,
+      "inner_width_mm": 0.1016,
+      "inner_gap_mil": 5.5,
+      "inner_gap_mm": 0.1397,
+      "notes": "USB 90 ohm differential pair."
+    },
+    "DIFF_100_HS": {
+      "target_ohm": 100.0,
+      "outer_width_mil": 4.10,
+      "outer_width_mm": 0.1041,
+      "outer_gap_mil": 6.0,
+      "outer_gap_mm": 0.1524,
+      "inner_width_mil": 3.70,
+      "inner_width_mm": 0.0940,
+      "inner_gap_mil": 6.5,
+      "inner_gap_mm": 0.1651,
+      "notes": "100 ohm diff pair with safe >= 3.7 mil width on both outer and inner layers."
+    }
+  }
+}

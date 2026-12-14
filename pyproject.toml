@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pcb-grunt"
+version = "0.1.0"
+description = "Local cyber-grunt PCB engineering CLI & Agent Skill for high-density BGA (RK3566) pinmux, JLC 3313/3313A stackup/BOM, fanout/DDR cloning, and true-delay timing audit."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "ortools>=9.11",
+  "shapely>=2.0",
+  "matplotlib>=3.9",
+  "pydantic>=2.7",
+  "typer>=0.12",
+  "rich>=13.7",
+  "openpyxl>=3.1",
+  "kiutils>=1.4",
+  "pymupdf>=1.24",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+pcb-grunt = "pcb_grunt.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]

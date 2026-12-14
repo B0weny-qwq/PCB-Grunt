@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RK3576 | PCB-GRUNT · KiCad 六层复核</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f3f6f4;--line:#2c3438;--muted:#acb7bc;--gold:#f1be79;--blue:#6edbff}
+body{margin:0;background:#101417;color:var(--ink);font:15px "HarmonyOS Sans SC","Microsoft YaHei",sans-serif}
+header,footer,.row,.caption,nav,button{display:flex;align-items:center;gap:12px}
+header,footer{padding:0 28px;min-height:64px;border-bottom:1px solid var(--line)}
+header b{font:700 20px Arial}
+header span{font-size:14px;color:var(--muted)}
+header span:last-child,footer span:last-child,button span:last-child{margin-left:auto}
+.brand{width:26px;height:21px;transform:skewX(-25deg);background:repeating-linear-gradient(90deg,var(--gold) 0 5px,transparent 5px 9px)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 350px;min-height:calc(100dvh - 110px)}
+section{min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line);background:#090d0f}
+nav{padding:12px 18px;gap:4px;border-bottom:1px solid var(--line)}
+button{color:var(--muted);border:0;background:none;padding:10px 12px;font:inherit;cursor:pointer;border-radius:4px}
+button:hover{background:#252b2d;color:white}
+button[aria-pressed=true]{color:white;background:#30373c}
+button:focus-visible{outline:2px solid var(--gold)}
+button:disabled{opacity:.4;cursor:default}
+#replay{background:var(--gold);color:#191b1d;font-weight:bold;margin-left:auto}
+figure{position:relative;min-height:470px;flex:1;margin:0;overflow:hidden}
+svg,img{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+svg{padding:12px;background-image:radial-gradient(#323537 0.6px,transparent .8px);background-size:24px 24px}
+.caption{padding:12px 26px;background:#101417;border-top:1px solid var(--line);font:14px Consolas,monospace;color:var(--muted);min-height:46px}
+.caption span:last-child{margin-left:auto;overflow-wrap:anywhere}
+#solve{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center;padding:6px 2px}
+#solve[hidden],#compare[hidden],#lens[hidden],#earth[hidden]{display:none}
+#compare,#lens,#earth{justify-content:center;flex-wrap:wrap;padding:6px}
+#compare{border-top:1px solid var(--line)}
+#compare button,#lens button,#earth button{font-size:14px;padding:8px 10px}
+#compare button[aria-pressed=true],#lens button[aria-pressed=true],#earth button[aria-pressed=true]{color:var(--gold)}
+button[hidden]{display:none}
+#solve button{font-size:14px}
+#solve button[aria-pressed=true]{color:var(--gold)}
+#trials{pointer-events:none}
+aside{padding:18px 16px}
+aside h1{font-size:22px;margin:2px 8px 10px}
+aside p{margin:2px 8px;color:var(--muted);line-height:1.6;font-size:14px;min-height:68px}
+#areas,#layers,#archive{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 5px}
+#areas button{border-left:2px solid var(--color,transparent)}
+#areas button[data-area="all"]{grid-column:1/-1}
+aside h2{font-size:13px;font-weight:500;color:var(--muted);border-top:1px solid var(--line);margin:16px 0 6px;padding:14px 8px 4px}
+aside button{width:100%;text-align:left;gap:5px;padding:10px 7px;font-size:14px;min-height:40px}
+aside button i{width:8px;height:8px;background:var(--color);border-radius:50%}
+aside button span:last-child{font-size:12px;color:var(--muted)}
+aside label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:12px 5px 0}
+input{accent-color:var(--gold)}
+footer{min-height:46px;border-top:1px solid var(--line);border-bottom:0;font-size:13px;color:var(--muted)}
+footer span:first-child{color:var(--gold)}
+.layer{display:none;--c:var(--gold)}
+#l2,#l5,#mesh2,#mesh5{--c:#80d8a5}
+#l3,#l4{--c:#8f9da6}
+.l6{--c:var(--blue)}
+.pad,.ring{fill:var(--c)}
+.trace{stroke:var(--c)}
+.hole{fill:#090d0f}
+.zone{fill:#2e795b!important}
+.layer .dim{opacity:.14}
+.layer .hot{--c:#ff986f}
+.layer .cool{--c:#64f5dd}
+svg text{font-family:Consolas,monospace;font-weight:bold;paint-order:stroke;stroke:#090d0f;stroke-width:.027px;pointer-events:none}
+.overlay .l6 .ring{fill:var(--ring,#e2e6e9)}
+.overlay .l1 .ring,.overlay .l1 .hole{display:none}
+.layer .unrouted{fill:none;stroke:var(--c);stroke-width:.018px;opacity:.7}
+.layer .trace:hover{stroke:#fff}
+.layer .pad:hover,.layer .ring:hover{fill:#fff}
+svg[hidden],img[hidden]{display:none}
+@media(max-width:850px){
+main{display:block}section{border:0}header,footer{padding:12px 16px;flex-wrap:wrap;min-height:0;gap:6px 10px}
+header span:last-child{font-size:12px}nav{flex-wrap:wrap;padding:8px}nav button{padding:9px 8px;font-size:14px}
+figure{min-height:0;flex:none;height:clamp(315px,100vw,65dvh)}
+.caption{padding:10px 14px;font-size:12px;flex-wrap:wrap}aside{padding:12px}aside h1{font-size:19px;margin-bottom:5px}
+aside p{min-height:0}aside h2{margin-top:10px;padding-top:8px}
+#layers,#areas{display:grid;grid-template-columns:1fr 1fr;gap:1px 4px}
+aside button{font-size:14px;gap:6px}aside button span:last-child{font-size:12px}
+footer span:last-child{margin:0}header span:nth-child(3){display:none}
+}
+@media(max-width:380px){nav button{font-size:13px;padding:9px 5px}aside button{font-size:13px;padding:9px 4px}aside{padding:9px}}
+</style>
+<header><i class="brand"></i><b>PCB-GRUNT</b><span>/ &nbsp; RK3576</span><span>KiCad 10 &nbsp; / &nbsp; BGA 698</span></header>
+<main>
+<section>
+<nav id="modes">
+<button data-mode="input">焊盘</button><button data-mode="overlay">双面叠加</button>
+<button data-mode="photo">3D 显铜</button>
+<button id="replay">回放扇出</button>
+</nav>
+<nav id="lens" hidden>
+<button data-lens="full">电源全区</button><button data-lens="north">北侧</button>
+<button data-lens="ufs">UFS 供电</button><button data-lens="pll">PLL 供电</button>
+</nav>
+<nav id="earth" hidden>
+<button data-lens="mesh">全地网</button><button data-lens="west">左侧 DDR</button>
+<button data-lens="gap">DDR 缺口</button><button data-lens="bank">中央电源区</button>
+<button data-lens="bridge">相邻共孔组</button><button data-lens="east">右侧</button>
+<button data-lens="south">下边</button><button data-lens="sites">地孔分布</button>
+</nav>
+<figure>
+<img hidden src="data:image/png;base64,PHOTO_DATA" alt="KiCad 3D 显铜模型">
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="KiCad 输出铜层" viewBox="21.4 21.4 21.2 21.2"><!--plots--><g id="trials"></g><g id="labels"></g></svg>
+</figure>
+<nav id="compare" hidden>
+<button data-version="prior">上版</button>
+<button data-version="before">上版 15</button>
+<button data-version="mesh" hidden>原孔径</button>
+<button data-version="l">按象限 80</button>
+<button data-version="edge">边缘让位 88</button>
+</nav>
+<nav id="solve" hidden>
+<button data-stage="choices">候选</button>
+<button data-stage="legal">避障后</button>
+<button data-stage="winner">选中</button>
+</nav>
+<div class="caption"><span id="view"></span><span id="net"></span></div>
+</section>
+<aside>
+<h1>RK3576 短扇出</h1>
+<p id="note"></p>
+<h2>铜层 / 顶视坐标</h2>
+<div id="layers"></div>
+<label><input id="plane" type="checkbox" checked> L2、L5 显示 KiCad 试铺铜</label>
+<h2>局部路径</h2>
+<div id="areas">
+<button data-area="all">全部网络<span>124 个信号出口</span></button>
+<button data-area="power" style="--color:#ffca36">电源<span>80 / 90</span></button>
+<button data-area="ground" style="--color:#bec3c9">GND<span></span></button>
+<button data-area="mac">双 MAC<span>28 / 36</span></button>
+<button data-area="mac0" style="--color:#72e543">MAC 0<span>16 / 18</span></button>
+<button data-area="mac1" style="--color:#ff9833">MAC 1<span>12 / 18</span></button>
+<button data-area="ufs" style="--color:#ff55ad">UFS<span>时钟 3 根</span></button>
+<button data-area="csi">CSI 3<span>CLK P / N</span></button>
+<button data-area="usb">USB 3.0<span>RX / TX</span></button>
+<button data-area="usb2">USB 2.0<span>OTG1</span></button>
+<button data-area="ddr">DDR<span>DQ10 / 11</span></button>
+<button data-area="dqs">DDR<span>DQS0 / CK</span></button>
+<button data-area="hdmi">HDMI<span>D3 P / N</span></button>
+<button data-area="sd">SDMMC 0<span>8 / 8</span></button>
+</div>
+<h2>旧版实验 / 小孔对照</h2>
+<div id="archive">
+<button data-area="rx">UFS RX<span>D0 / D1</span></button>
+<button data-area="tx">UFS TX<span>D0 / D1</span></button>
+</div>
+</aside>
+</main>
+<footer><span>局部试算 · 非投板版</span><span id="status">USB 差分线宽待复核</span><span id="sizes"></span></footer>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const powerColors=/*POWER*/null;
+const shared=/*GROUND*/null;
+const attached={l:new Set(shared.groups.flatMap(g=>g.balls)),prior:new Set(shared.prior)};
+attached.mesh=attached.l;
+const viaSizes=Object.fromEntries(["l","mesh","before","edge","prior","legacy"].map(v=>[v,
+  [...new Set($$(`#${v}1 .ring`).map(r=>r.dataset.size))].join(", ")]));
+const siteKeys=points=>new Set(points.map(p=>p.join(",")));
+const usedSites=siteKeys(shared.groups.flatMap(g=>g.sites)),oldSites=siteKeys(shared.groups.flatMap(g=>g.reused));
+const idleCount=$$('#l1 .ring[data-net="GND"]').length-usedSites.size;
+for(const ring of $$('.ring[data-net="GND"]')){
+  const key=JSON.parse(ring.dataset.site).join(",");
+  ring.dataset.group=oldSites.has(key)?"reused":usedSites.has(key)?"added":"idle";
+}
+$('[data-area="ground"] span').textContent=`${shared.connected} / ${shared.total}`;
+$('[data-version="prior"]').textContent=`上版 ${attached.prior.size} 球`;
+const groundViews={
+  mesh:["21.55 21.45 20.9 21.15",`中央 ${shared.core} 球，外围 ${shared.outer} 球。复用 ${shared.reused} 个地孔，新增 ${shared.added} 个。细空心圈为未接地球。`],
+  sites:["21.55 21.45 20.9 21.15",`灰色：复用 ${shared.reused} 孔。青色：新增 ${shared.added} 孔。橙色：原有 ${idleCount} 孔无顶层引线。`],
+  west:["21.7 24.72 7.89 15.06","DDR 一侧的 GND 已沿球阵接入地孔。1N2、1R1、1R2 受信号线阻隔；1T1 引脚定义待核。"],
+  gap:["22.23 29.78 6.32 5.45","1N2 位于 A4 与 CKE0 之间；1R1、1R2 位于 A2 与 CSN1 之间。保留信号出口，未接这三球。"],
+  bank:["27.27 27.42 9.46 9.82",`电源区 ${shared.core} / 79 球接到地孔，仅保留引脚定义有争议的 2E7。`],
+  bridge:["29.16 27.57 6.83 3.93","2B6 与 2B7 横向直连，2D3 与 2E3 绕过电源孔。右侧 2D9、2E8 已接入相邻地网。"],
+  east:["34.41 25.24 7.83 11.9","右侧接入原有地孔。1N23 保留；CSI3 时钟对旁的 1F20 到最近孔路径仍较长。"],
+  south:["23.32 35.91 17.44 6.72","下边的地线分组接入孔心，避开 USB 和 UFS 出口。"]
+};
+const supplyFocus={test:n=>Object.hasOwn(powerColors,n)};
+const lenses={
+  north:["28.05 27.02 7.27 3.45",/^(VCCIO[1-5]_VCC|SARADC_AVDD|DDRPHY_CKE_|DDRPHY_PLL_DVDD|GPU_DVDD_[01]$|NPU_DVDD_[012]$)/],
+  ufs:["26.62 35.75 3.84 4.08",/^UFS_AVDD1V8$/],
+  pll:["34.11 31.24 3.84 2.43",/^PLL_DVDD0V75$/]
+};
+const layers = [
+  ["顶层","var(--gold)"],["地平面","#80d8a5"],["内层","#8f9da6"],
+  ["内层","#8f9da6"],["地平面","#80d8a5"],["底层","var(--blue)"]
+];
+const areas = {
+  all:["21.4 21.4 21.2 21.2",null,"94 根信号从顶层直接引出，另 30 根通过过孔转到底层。"],
+  ground:[groundViews.mesh[0],/^GND$/,groundViews.mesh[1]],
+  power:["27.21 27.05 10.05 10.54",supplyFocus,"78 球沿各自象限向外直出，每根 8 mil 宽、18.09 mil 长。另保留 2 根外围短线，空心焊盘未出线。"],
+  mac:["27.6 21.08 8.06 6.65",/^ETH(?:[01]_|_CLK[01]_)/,"MAC 0 绿色，MAC 1 橙色。28 个出口含管理和时钟，RGMII 为单端。浅色线在底层，空心焊盘未出线。"],
+  mac0:["27.78 21.08 4.95 6.65",/^ETH(?:0_|_CLK0_)/,"MAC 0 已引出 16 根，TXCLK、RXCTL 尚未出线。"],
+  mac1:["31.22 21.08 4.52 6.65",/^ETH(?:1_|_CLK1_)/,"MAC 1 已引出 12 根。TXD0、RXD1、RXCLK、MDC、MDIO、RSTN 未出线。"],
+  ufs:["24.95 37.47 4.18 5.04",/^(UFS_REFCLK|OSC_UFS_X(IN|OUT)|UFS_(RX|TX)_D[01][PN])$/,"当前版仅接出 REFCLK、XIN 和 XOUT。空心是未出线的两对 RX 和两对 TX。"],
+  rx:["25.83 37.54 3.13 5.36",/^UFS_RX_D[01][PN]$/,"旧版 PDN_MAC 局部。两对 RX 顶层直出，未移植到当前工程。"],
+  tx:["25.83 37.54 3.13 5.36",/^UFS_TX_D[01][PN]$/,"旧版 PDN_MAC 局部。两对 TX 经 4 个小孔转到底层，未移植到当前工程。"],
+  usb:["38.4 28.9 4 3.2",/^USB3_OTG1_SS(RX|TX)/,"RX、TX 各一对，均从顶层直出。两组之间留空，不加地线或信号孔。"],
+  usb2:["29.28 37.27 2.95 4.6",/^USB2_OTG1_D[PM]$/,"OTG1 D+、D− 顶层直出。USB 差分线宽 4.08 mil，低于工程下限 5 mil。"],
+  ddr:["21.98 21.84 4.42 3.74",/^LP4X_(DQ10|DQ11)_B/,"DQ10 与 DQ11 复用参考孔位，投影交叉处位于不同铜层。"],
+  dqs:["21.64 26.64 4.05 4.76",/^LP4X_(DQS0|CLK)[PN]_B$/,"LPDDR4X B 通道的 DQS0 和 CK，各自换到底层成对引出。"],
+  hdmi:["36.94 39.15 2.78 3.33",/^HDMI_TX_D3[PN]$/,"HDMI D3 正负端分别过孔，在底层并行引出。"],
+  sd:["35.05 21.08 3.38 4.98",/^SDMMC0_(D[0-3]|CLK|CMD)$/,"北侧 D0 至 D3 和 CMD 顶出，CLK 转到底层。另两根 DETN、PWREN 从东侧引出。"],
+  csi:["34.64 26.03 8 4.2",/^MIPI_DPHY_CSI3_RX_CLK(P|N)/,"时钟正负端分别换层，在底层成对引出。"]
+};
+const labels={
+  usb:[["RX+",41.5036,31.46],["RX-",41.7786,31.46],["TX+",40.386,31.46],["TX-",40.661,31.46]],
+  usb2:[["D+",30.734,41.42],["D-",31.013,41.42]],
+  hdmi:[["D3+",38.049,42.16],["D3-",38.354,42.16]],
+  dqs:[["DQS0+",22.08,27.64],["DQS0-",22.08,27.95],["CK+",22.08,30.08],["CK-",22.08,30.39]],
+  ufs:[["REF",26.229,42.17],["OUT",26.504,42.17],["IN",26.779,42.17]],
+  rx:[["1-",27.3108,42.56],["1+",27.5672,42.56],["0-",28.1407,42.56],["0+",28.3973,42.56]],
+  tx:[["1+",26.4808,42.56],["1-",26.7373,42.56],["0+",28.1407,42.56],["0-",28.3973,42.56]],
+  ddr:[["DQ10",22.315,22.775],["DQ11",22.315,23.245]],
+  csi:[["CLK+",41.90,27.72],["CLK-",41.90,27.41]]
+};
+const {candidates}=/*TRIAL*/null;
+const legal=candidates.filter(c=>!c.conflicts.length),winner=legal.find(c=>c.selected);
+let mode="overlay",area="all",running=[],stage="winner",version="l",lens="full";
+function showTrials(){
+  const enabled=area==="csi"&&mode==="overlay";
+  $("#solve").hidden=!enabled;
+  $("#trials").replaceChildren();
+  $$("[data-stage]").forEach((b,i)=>{
+    b.setAttribute("aria-pressed",b.dataset.stage===stage);
+    b.textContent=[`候选 ${candidates.length}`,`避障后 ${legal.length}`,`选中 L${winner.layer}`][i];
+  });
+  if(!enabled)return;
+  if(stage==="winner"){
+    $("#note").textContent=`${legal.length} 组可行路径中，L${winner.layer} 方案代价最低。时钟正负端分别过孔，成对引出。`;
+    return;
+  }
+  for(const node of shapes){
+    if(!node.classList.contains("pad")&&areas.csi[1].test(node.dataset.net))node.style.display="none";
+  }
+  $("#labels").replaceChildren();
+  const point=([x,y])=>[32.004+x*.0254,32.004-y*.0254];
+  for(const c of stage==="legal"?legal:candidates){
+    const blocked=c.conflicts.length>0;
+    for(const line of c.copper){
+      const via=line.drill>0;
+      const el=document.createElementNS("http://www.w3.org/2000/svg",via?"circle":"polyline");
+      if(via){
+        const [x,y]=point(line.pts[0]);
+        el.setAttribute("cx",x);el.setAttribute("cy",y);
+        el.setAttribute("r",(line.width+line.drill)*.0254/4);
+      }else el.setAttribute("points",line.pts.map(point).join(" "));
+      el.setAttribute("fill","none");
+      el.setAttribute("stroke",blocked?"#ff6d56":"#62e5cb");
+      el.setAttribute("stroke-width",.0254*(via?(line.width-line.drill)/2:line.width));
+      el.setAttribute("stroke-linecap","round");
+      el.setAttribute("stroke-linejoin","round");
+      el.setAttribute("opacity",blocked?".21":".30");
+      $("#trials").append(el);
+    }
+  }
+  const l3=legal.filter(c=>c.layer===3).length;
+  $("#view").textContent=stage==="choices"?"CSI3 CLK   /   红色冲突 · 青色可行":"CSI3 CLK   /   可行候选投影";
+  $("#note").textContent=stage==="choices"?`固定其余铜线，${candidates.length} 组候选中有 ${candidates.length-legal.length} 组与现有铜线或过孔冲突。`:
+    `L3 和 L6 分别有 ${l3} 和 ${legal.length-l3} 组可行方案。不同层同一位置的路径在顶视图中重合。`;
+}
+layers.forEach(([name,color],i)=>{
+  const b=document.createElement("button");
+  b.dataset.mode=`l${i+1}`;
+  b.innerHTML=`<i style="--color:${color}"></i>L${i+1}&nbsp; ${name}<span></span>`;
+  $("#layers").append(b);
+});
+const shapes=$$("[data-net]");
+const paths=$$(".trace");
+const routed=Object.fromEntries(Object.keys(viaSizes).map(v=>[v,
+  new Set($$(`#${v}1 .trace,#${v}6 .trace`).map(p=>p.dataset.net))]));
+function region(){
+  if(area==="ground"){
+    const [box,note]=groundViews[lens];
+    return [box,areas.ground[1],version==="prior"?"上一版只接出中央 71 球和外围 1N20，顶层分为 21 组。":note];
+  }
+  if(area!=="power")return areas[area];
+  const [box,focus]=lenses[lens]||areas.power;
+  const before=version==="before";
+  const note=lens==="ufs"?`2P2 · UFS_AVDD1V8，${before?"上版 10 段共 141.64 mil。":"左下 45° 直出，1 段 18.09 mil。"}旁边是 USB2_OTG0_VBUSDET。`:
+    lens==="pll"?`2G11 · PLL_DVDD0V75，${before?"上版 7 段共 106.43 mil。":"右上 45° 直出，1 段 18.09 mil。"}`:
+    lens==="north"?before?"上版北侧 10 球分别就近落孔，部分朝向球阵中心。":"北侧 14 个电源球，左半区向左上，右半区向右上。":
+    before?"上版 15 个电源球已扇出，UFS 和 PLL 供电仍有长绕线。":
+    version==="edge"?"86 球就近直出，其中 17 球因边缘避让调整一个方向。另保留 2 根外围短线。":areas.power[2];
+  return [before&&lens==="full"?"26.75 27.05 11.15 12.63":box,focus,note];
+}
+function plotLabels(focus){
+  const target=$("#labels");
+  target.replaceChildren();
+  if(!["overlay","l1","l6"].includes(mode))return;
+  function text(label,x,y,size,vertical=false){
+    const t=document.createElementNS("http://www.w3.org/2000/svg","text");
+    t.setAttribute("x",x);t.setAttribute("y",y);t.setAttribute("text-anchor",vertical?"start":"middle");
+    if(vertical)t.setAttribute("transform",`rotate(-90 ${x} ${y})`);
+    t.setAttribute("font-size",size);t.setAttribute("fill","white");t.textContent=label;target.append(t);
+    return t;
+  }
+  if(area==="ground"&&["bridge","gap"].includes(lens)&&mode!=="l6"){
+    const [x,y,w,h]=groundViews[lens][0].split(" ").map(Number);
+    for(const pad of $$(`#${version}1 .pad[data-net="GND"]`)){
+      const ball=pad.dataset.ball,cx=pad.cx.baseVal.value,cy=pad.cy.baseVal.value;
+      if(cx<x+.12||cx>x+w-.12||cy<y+.12||cy>y+h-.12)continue;
+      const t=text(ball,cx,cy+.025,ball.length>3 ? .078 : .092);
+      t.style.stroke="none";
+      t.setAttribute("fill",attached[version].has(ball)?"#0b0e10":"#e4eaec");
+    }
+  }
+  if(area.startsWith("mac")||area==="sd"){
+    for(const id of mode==="overlay"?["l1","l6"]:[mode]){
+      for(const path of $$(`#${id} .trace`)){
+        const net=path.dataset.net;
+        if(!focus.test(net))continue;
+        const end=path.getPointAtLength(path.getTotalLength());
+        if(end.y>22.15)continue;
+        const label=net.replace(/^ETH_CLK[01]_25M_OUT_M0$/,"25M").replace(/^(ETH[01]_|SDMMC0_)(YT8531_)?/,"").replace(/_M0$/,"");
+        text(label,end.x+.045,id==="l6"&&mode==="overlay"?21.60:22.02,.135,true);
+      }
+    }
+  }
+  const exitLayer=["usb","usb2","ufs","rx"].includes(area)?"l1":"l6";
+  if(mode==="overlay"||mode===exitLayer){
+    const size=area==="csi" ? .235 : ["ddr","dqs"].includes(area) ? .14 : .121;
+    for(const row of labels[area]||[])text(...row,size);
+  }
+}
+function stop(){
+  running.forEach(a=>a.cancel());running=[];
+  $("#replay").textContent="回放扇出";
+}
+function update(){
+  stop();
+  const [box,focus,note]=region(),ground=["l2","l5"].includes(mode),inner=["l3","l4"].includes(mode);
+  const overlay=mode==="overlay",photo=mode==="photo",input=mode==="input";
+  const legacy=version==="legacy",local=area==="power",gnd=area==="ground";
+  $("#lens").hidden=!local;
+  $("#earth").hidden=!gnd;
+  $("#compare").hidden=!local&&!gnd;
+  $('[data-version="l"]').textContent=gnd?`地网 ${viaSizes.l} mil`:"按象限 80";
+  $('[data-version="mesh"]').textContent=`地网 ${viaSizes.mesh} mil`;
+  $$("[data-lens]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lens===lens));
+  $$("[data-version]").forEach(b=>{
+    const v=b.dataset.version;
+    b.hidden=!viaSizes[v]||v!=="l"&&(gnd?!["mesh","prior"].includes(v):!["before","edge"].includes(v));
+    b.setAttribute("aria-pressed",b.dataset.version===version);
+  });
+  $("#sizes").textContent=`${legacy?"旧版局部":`${$$(`#${version}1 .ring`).length} 个过孔`}  /  外径/钻孔 ${viaSizes[version]} mil${legacy?"":"  /  盘中孔 0"}`;
+  $("#status").textContent=legacy?"非当前方案":"USB 差分线宽待复核";
+  $("#plane").disabled=!$(`#${version}2`);
+  $$("#layers button").forEach((b,i)=>{
+    const g=$("#"+version+(i+1));
+    b.disabled=!g;
+    const count=g?.querySelectorAll(".trace").length;
+    b.querySelector("span").textContent=!g?"未载入":count?`${count} 段`:g.querySelector(".zone")?"GND":"无走线";
+  });
+  $("svg").toggleAttribute("hidden",photo);
+  $("svg").classList.toggle("overlay",overlay);
+  $("img").hidden=!photo;
+  $("svg").setAttribute("viewBox",box);
+  $$(".layer").forEach(g=>{
+    const visible=overlay?[version+1,version+6].includes(g.id):g.id===version+(input?"1":mode[1]);
+    g.style.display=visible?"inline":"none";
+  });
+  for (const el of shapes){
+    const net=el.dataset.net, hit=focus&&focus.test(net);
+    const blocked=(input&&!el.classList.contains("pad"))||(!$("#plane").checked&&el.classList.contains("zone"));
+    el.style.display=blocked?"none":"";
+    const supply=gnd&&supplyFocus.test(net)&&!ground&&!inner&&!el.classList.contains("hole");
+    el.classList.toggle("dim",!!focus&&!hit&&!supply&&!inner&&!ground&&!el.classList.contains("hole"));
+    const connected=net==="GND"?attached[version]?.has(el.dataset.ball):routed[version].has(net);
+    el.classList.toggle("unrouted",!!hit&&!legacy&&!connected&&el.classList.contains("pad")&&!input);
+    if(!el.classList.contains("hole")){
+      const warm=/(SSRX|DQ10|CLKP)/.test(net);
+      el.classList.toggle("hot",!!hit&&warm&&!ground&&!inner&&!overlay);
+      el.classList.toggle("cool",!!hit&&!warm&&!ground&&!inner&&!overlay);
+      const site=gnd&&lens==="sites"&&version!=="prior"&&el.dataset.group;
+      const color=site?({reused:"#bec3c9",added:"#41ffdb",idle:"#ff9747"})[site]:
+        supply?`color-mix(in srgb, ${powerColors[net]} 45%, #090d0f)`:net==="GND"&&!ground&&!inner?"#bec3c9":
+        !hit||ground||inner?null:local?powerColors[net]:
+        area.startsWith("mac")?(/^ETH(0_|_CLK0_)/.test(net)?"#72e543":"#ff9833"):
+        area==="ufs"||legacy?"#ff55ad":null;
+      const lighten=overlay&&area.startsWith("mac")&&color&&el.matches(".l6 .trace");
+      el.style.setProperty("--c",lighten?`color-mix(in srgb, ${color}, white 52%)`:color);
+      el.style.setProperty("--ring",color);
+    }
+  }
+  plotLabels(focus);
+  $$("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+  $$("[data-area]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.area===area));
+  $("#note").textContent=photo?"KiCad 3D 渲染。显铜和丝印只用于展示，铜线尺寸未改。":
+    input?"输入为 698 个 BGA 焊盘。当前隐藏所有走线与过孔。":
+    ground?($("#plane").checked?"原板仅有 GND 边界。此处为 KiCad 按展示副本试铺的地平面。":"仅显示过孔。原始 GND 边界未铺铜。"):
+    inner?"本层只有通孔经过，没有信号走线。":
+    mode==="l6"&&["usb","usb2","ufs","rx","power","ground"].includes(area)?"该组在顶层引出，底层没有对应走线。":note;
+  const powerCount=[...routed[version]].filter(n=>supplyFocus.test(n)).length;
+  $("#view").textContent=overlay?(gnd?`GND  /  ${attached[version].size} 球 · ${version==="prior"?21:shared.groups.length} 个顶层连通组`:
+    local?`电源出口  /  ${powerCount} of 90`:legacy?"旧版 UFS  /  "+area.toUpperCase():
+    area.startsWith("mac")?"MAC 0 绿色  /  MAC 1 橙色":area==="ufs"?`UFS  /  ${viaSizes[version]} mil`:"L1 金色   /   L6 蓝色"):
+    photo?"KiCad 3D   /   顶面":input?"U1   /   698 PADS":mode.toUpperCase()+"   /   "+layers[Number(mode[1])-1][0];
+  $("#net").textContent="";
+  showTrials();
+}
+$$("[data-mode]").forEach(b=>b.onclick=()=>{stage="winner";mode=b.dataset.mode;if(mode==="photo"){area="all";version="l"}update()});
+function selectArea(key){
+  stage="winner";area=key;lens=area==="ground"?"mesh":"full";mode="overlay";version=["rx","tx"].includes(area)?"legacy":"l";update();
+}
+$$("[data-area]").forEach(b=>b.onclick=()=>selectArea(b.dataset.area));
+$$("[data-version]").forEach(b=>b.onclick=()=>{
+  version=b.dataset.version;
+  if(!/^l[1-6]$/.test(mode)||!$(`#${version}${mode[1]}`))mode="overlay";
+  update();
+});
+$$("[data-lens]").forEach(b=>b.onclick=()=>{lens=b.dataset.lens;mode="overlay";update()});
+$$("[data-stage]").forEach(b=>b.onclick=()=>{stage=b.dataset.stage;update()});
+$("#plane").onchange=update;
+$("svg").addEventListener("pointermove",e=>{
+  const d=e.target.dataset;
+  $("#net").textContent=[d.ball,d.net].filter(Boolean).join(" / ");
+});
+$("svg").onpointerleave=()=>$("#net").textContent="";
+$("#replay").onclick=()=>{
+  if(running.length){stop();return}
+  stage="winner";
+  if(!["overlay","l1","l6"].includes(mode)) mode="overlay";
+  update();
+  const focus=region()[1], nets=new Map();
+  for(const path of paths){
+    const n=path.dataset.net;
+    if(!path.getClientRects().length||(focus&&!focus.test(n)))continue;
+    if(!nets.has(n))nets.set(n,[]);
+    nets.get(n).push(path);
+  }
+  if(!nets.size){if(mode!=="overlay"){mode="overlay";$("#replay").click()}return}
+  const ends=[];
+  const order=new Map();
+  for(const [net,lines] of nets){
+    const key=net.replace(/(SSRX|SSTX|CLK|DQS0)[PN]/,"$1");
+    if(!order.has(key))order.set(key,order.size);
+    const delay=focus?0:order.get(key)/nets.size*2200;
+    const lengths=lines.map(p=>p.getTotalLength()),total=lengths.reduce((a,b)=>a+b,0);
+    let start=delay;
+    const duration=focus?2700:920;
+    for(const [i,path] of lines.entries()){
+      const ms=duration*lengths[i]/total;
+      const a=path.animate([{strokeDasharray:"1 1",strokeDashoffset:"1"},{strokeDasharray:"1 1",strokeDashoffset:"0"}],
+        {delay:start,duration:ms,fill:"both"});
+      running.push(a);ends.push(a.finished);
+      start+=ms;
+    }
+    const viaAt=delay+duration*lines.reduce((s,p,i)=>s+(p.closest(".l1")?lengths[i]:0),0)/total;
+    for(const el of shapes.filter(s=>s.dataset.net===net&&s.matches(".ring,.hole")&&s.getClientRects().length)){
+      const a=el.animate([{opacity:0},{opacity:1}],{delay:viaAt,duration:100,fill:"both"});
+      running.push(a);ends.push(a.finished);
+    }
+  }
+  $("#replay").textContent="结束回放";
+  Promise.all(ends).then(stop,()=>{});
+};
+const initial=location.hash.slice(1);
+selectArea(Object.hasOwn(areas,initial)?initial:"all");
+</script>
+</html>

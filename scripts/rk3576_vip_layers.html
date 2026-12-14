@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RK3576 / 四象限扇出 · KiCad</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#2c3438;--mute:#b4bec4;--accent:#66ead0;--paper:#090e11}
+body{margin:0;background:#111619;color:#f2f6f7;font:14px "Microsoft YaHei",sans-serif}
+header,footer,nav,.row,button,label{display:flex;align-items:center;gap:10px}
+header,footer{padding:0 22px;border-bottom:1px solid var(--line);height:56px}
+header b{font:700 18px Arial}
+header i{width:22px;height:18px;transform:skewX(-25deg);background:repeating-linear-gradient(90deg,var(--accent) 0 4px,transparent 4px 8px)}
+header span:last-child,footer span:last-child,.row span:last-child,button span{margin-left:auto}
+header span,footer,button span,.row{color:var(--mute);font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 310px;min-height:calc(100dvh - 98px)}
+section{background:var(--paper);min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+nav{background:#111619;padding:8px 14px;gap:5px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+button{background:none;color:#ccd5d8;cursor:pointer;min-height:34px;padding:6px 10px;border:0;border-radius:4px;font:inherit}
+button:hover{background:#252d31;color:white}
+button[aria-pressed=true]{background:#2b3b40;color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent)}
+figure{margin:0;position:relative;min-height:470px;flex:1;overflow:hidden}
+svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+svg:active{cursor:grabbing}
+.layer{display:none}
+.pad,.ring{fill:var(--c)}
+.hole{fill:var(--paper)}
+.trace{stroke:var(--c)}
+.zone{fill:#256047!important}
+.faint{--c:#232c31!important}
+.pad.pending{fill:none;stroke:var(--c);stroke-width:.019;opacity:.6}
+.pad.blank{fill:#424c53}
+.overlay [id$="6"]{opacity:.74}
+.overlay [id$="6"] circle{display:none}
+.mark [data-class=vip].ring{fill:var(--accent)}
+.mark [data-class=vip].hole{fill:#113b39}
+.mark .faint[data-class=vip].ring{fill:#273c40}
+.label{fill:white;text-anchor:middle;dominant-baseline:central;font:bold .084px Consolas,monospace;pointer-events:none}
+.trace:hover{stroke:white}.pad:hover,.ring:hover{fill:white}
+.row{border-top:1px solid var(--line);padding:9px 16px;min-height:40px;flex-wrap:wrap}
+#net{font:14px Consolas,monospace;color:#fff;overflow-wrap:anywhere}
+aside{padding:18px 17px}
+h1{margin:0 0 12px;font-size:20px}
+h2{border-top:1px solid var(--line);padding-top:13px;margin:14px 0 7px;font-size:13px;font-weight:500;color:var(--mute)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+aside button{padding:7px 8px;min-height:36px;font-size:14px;gap:5px}
+#regions button:first-child{grid-column:1/-1}
+#regions button:nth-child(n+6){border-left:2px solid var(--c)}
+.stats{display:flex;justify-content:space-between;gap:6px;margin:13px 4px 0;color:var(--mute);font-size:12px}
+.stats b{display:block;font:600 20px Consolas,monospace;color:#f5f7f8;margin-bottom:3px}
+label{gap:6px;min-height:29px;color:#dbe4e6;font-size:13px}
+input{accent-color:var(--accent)}
+label i{width:10px;height:10px;border:2px solid var(--accent);border-radius:50%}
+#legend{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 5px;font:13px Arial;color:#d9e0e1}
+#legend i{display:inline-block;margin-right:6px;height:9px;width:9px;background:var(--c);border-radius:2px}
+footer{border-top:1px solid var(--line);border-bottom:0;height:42px}
+footer span:first-child{color:#f9c578}
+@media(max-width:820px){
+main{display:block}section{border-right:0}header,footer{height:auto;min-height:45px;flex-wrap:wrap;padding:10px 12px}
+header span:last-child{display:none}footer span:last-child{margin:0}nav{padding:5px 7px;gap:2px}
+nav button{padding:6px 8px;font-size:13px}figure{min-height:0;height:min(105vw,62dvh);flex:none}
+aside{padding:12px 14px}aside h1{font-size:17px}.row{padding:7px 10px;font-size:12px}#net{font-size:12px}
+}
+</style>
+<header><i></i><b>PCB-GRUNT</b><span>/ &nbsp; RK3576</span><span>KiCad 10 &nbsp; / &nbsp; U1 &nbsp; / &nbsp; BGA 698</span></header>
+<main>
+<section>
+<nav id="layers" aria-label="铜层"></nav>
+<figure>
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="RK3576 扇出铜层" viewBox="21.4 21.4 21.2 21.2"><!--plots--><g id="labels"></g></svg>
+</figure>
+<div class="row"><span id="view"></span><span id="net"></span></div>
+</section>
+<aside>
+<h1>四象限短扇出</h1>
+<div class="grid" id="versions">
+<button data-v="old"></button><button data-v="new"></button>
+</div>
+<div class="stats"><div><b id="signal"></b>信号出口</div><div><b id="power"></b>电源接孔</div><div><b id="gnd"></b>地球接孔</div></div>
+<h2>区域 / 顶视</h2>
+<div class="grid" id="regions"></div>
+<h2>过孔 / 15.7 × 12 mil</h2>
+<label><input id="mark" type="checkbox"><i></i>高亮盘中孔 <span id="count"></span></label>
+<label><input id="ids" type="checkbox">球号</label>
+<label><input id="plane" type="checkbox" checked>L2、L5 试铺铜</label>
+<h2>网络</h2><div id="legend"></div>
+</aside>
+</main>
+<footer><span>局部审图 · 非投板版</span><span id="warning"></span><span id="sizes"></span></footer>
+<script>
+const data=/*DATA*/null;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const svg=$("svg"), full=[21.4,21.4,21.2,21.2];
+const regions={
+  all:["全部网络",full],
+  nw:["左上",[21.8,21.7,10.4,10.5]],ne:["右上",[31.8,21.7,10.4,10.5]],
+  sw:["左下",[21.8,31.8,10.4,10.6]],se:["右下",[31.8,31.8,10.4,10.6]],
+  power:["电源",[26.9,26.85,10.4,10.35],n=>powerNets.has(n),"#ffca36"],
+  phy:["DDR PHY",[27.05,28.75,4.05,5.15],null,"#ffca36"],
+  ground:["GND",full,n=>n==="GND","#a1a6ae"],
+  ddr:["DDR 左侧",[21.85,27.8,6.4,8.4],n=>n.startsWith("LP4X")||n==="GND","#419aff"],
+  dqs:["DQS1 B",[21.95,22.25,5.35,3.65],n=>n.startsWith("LP4X")||n==="GND","#419aff"],
+  mac:["双 MAC",[27.45,21.55,8.1,6.35],n=>n.startsWith("ETH"),"#72e543"],
+  ufs:["UFS",[25.45,37.35,4.1,5.05],n=>n.includes("UFS"),"#ff55ad"],
+  csi3:["CSI 3",[36.45,26.62,5.7,3.9],n=>n.includes("CSI3_RX"),"#b488ff"],
+  csi1:["CSI 1",[36.45,36.1,5.7,4.1],n=>n.includes("CSI1_RX"),"#ffdf36"],
+  usb:["USB 3.0",[38.1,29.05,4.3,3.3],n=>n.startsWith("USB3"),"#16ffd2"],
+  hdmi:["HDMI",[36.6,38.65,4.6,3.85],n=>n.startsWith("HDMI"),"#1edeea"]
+};
+const names=["双面","L1 顶层","L2 地","L3","L4","L5 地","L6 底层"];
+const powerNets=new Set(data.new.powerNets);
+let version="new", area=Object.hasOwn(regions,location.hash.slice(1))?location.hash.slice(1):"all", layer=0;
+const box=()=>svg.viewBox.baseVal;
+function fit(){svg.setAttribute("viewBox",regions[area][1].join(" "))}
+function button(parent,key,text,action,color){
+  const b=document.createElement("button");b.textContent=text;b.dataset.key=key;b.onclick=action;
+  if(color)b.style.setProperty("--c",color);
+  $(parent).append(b);
+}
+for(const [i,n] of names.entries())button("#layers",i,n,()=>{layer=i;draw()});
+for(const [key,[n,,,color]] of Object.entries(regions)){
+  button("#regions",key,n,()=>{area=key;history.replaceState(null,"","#"+key);fit();draw()},color);
+}
+for(const [name,color] of [["GND","#a1a6ae"],["DDR","#419aff"],["UFS","#ff55ad"],["MAC 0","#72e543"],["MAC 1","#ff9833"],["HDMI","#1edeea"],["CSI 1","#ffdf36"],["CSI 3","#b488ff"],["USB 3","#16ffd2"]]){
+  const el=document.createElement("span");el.append(document.createElement("i"),name);
+  el.style.setProperty("--c",color);$("#legend").append(el)
+}
+for(const [v,d] of Object.entries(data)){
+  const pins=new Set(d.connected), used=new Set($$(`#${v}1 .ring,#${v}1 .trace,#${v}6 .trace`).map(el=>el.dataset.net));
+  for(const el of $$(`.layer[id^=${v}] [data-net]`)){
+    const {net:n,ball}=el.dataset;
+    el.style.setProperty("--c",d.colors[n]||"#48555e");
+    if(ball&&!n)el.classList.add("blank");
+    else if(ball&&!(n==="GND"?pins.has(ball):used.has(n)))el.classList.add("pending");
+  }
+}
+function draw(){
+  const d=data[version], [name,,focus]=regions[area];
+  const rings=$$(`#${version}1 .ring`), vip=rings.filter(el=>el.dataset.class==="vip").length;
+  $("#signal").textContent=d.signals;$("#gnd").textContent=d.connected.length;$("#power").textContent=d.power;
+  $("#count").textContent=vip;$("#mark").disabled=!vip;
+  $("#sizes").textContent=`${rings.length} 孔  /  ${rings.length-vip} 盘外  /  ${vip} 盘中`;
+  $("#view").textContent=`${name}  /  ${names[layer]}  /  ${d.revision}`;
+  $("#warning").textContent="USB 差分线宽待核"+(d.skew?` · ${d.skew} 对差分长度差超过 10 mil`:"");
+  $("#net").textContent="";
+  for(const b of $$("#regions button")){
+    const k=b.dataset.key;
+    b.setAttribute("aria-pressed",k===area);
+    const q=d.outward?.[k.toUpperCase()];
+    b.querySelector("span")?.remove();
+    if(q||k==="all"){
+      const s=document.createElement("span");
+      s.textContent=q?`${q} 向外`:`${d.signals} / 217`;
+      b.append(s);
+    }
+  }
+  $$("#layers button").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.key)===layer));
+  $$("#versions button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===version));
+  svg.classList.toggle("overlay",layer===0);
+  svg.classList.toggle("mark",$("#mark").checked);
+  for(const g of $$(".layer")){
+    const visible=(layer?[layer]:[1,6]).some(i=>g.id===version+i);
+    g.style.display=visible?"inline":"none";
+    if(!visible)continue;
+    for(const el of g.querySelectorAll("[data-net]")){
+      el.classList.toggle("faint",!!focus&&!focus(el.dataset.net)&&!el.matches(".zone"));
+      if(el.matches(".zone"))el.style.display=$("#plane").checked?"":"none";
+    }
+  }
+  $("#labels").replaceChildren();
+  if($("#ids").checked&&(layer===0||layer===1)){
+    const owners=new Set(rings.filter(el=>el.dataset.class==="vip").map(el=>el.dataset.owner));
+    for(const pad of $$(`#${version}1 .pad`)){
+      if(owners.has(pad.dataset.ball)||(focus&&!focus(pad.dataset.net)))continue;
+      label(pad,pad.dataset.ball, pad.matches(".blank,.pending")?"#fff":"#111");
+    }
+  }
+  if($("#ids").checked)for(const ring of rings){
+    if(ring.dataset.class==="vip"&&(!focus||focus(ring.dataset.net)))label(ring,ring.dataset.owner,"white");
+  }
+}
+function label(el,name,color){
+  const t=document.createElementNS(svg.namespaceURI,"text");t.setAttribute("class","label");
+  t.setAttribute("x",el.getAttribute("cx"));t.setAttribute("y",el.getAttribute("cy"));
+  t.style.fill=color;t.style.fontSize=name.length>=4?".073px":".085px";t.textContent=name;$("#labels").append(t);
+}
+for(const b of $$("#versions button")){
+  b.textContent=data[b.dataset.v].revision;
+  b.onclick=()=>{version=b.dataset.v;draw()};
+}
+for(const el of $$("input"))el.onchange=draw;
+let drag;
+function local(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())}
+svg.onwheel=e=>{
+  e.preventDefault();const p=local(e),v=box(),ratio=Math.max(1.5/v.width,Math.min(26/v.width,e.deltaY>0?1.16:1/1.16));
+  v.x+=(p.x-v.x)*(1-ratio);v.y+=(p.y-v.y)*(1-ratio);v.width*=ratio;v.height*=ratio;
+};
+svg.ondblclick=fit;
+svg.onpointerdown=e=>{drag=local(e);svg.setPointerCapture(e.pointerId)};
+svg.onlostpointercapture=()=>{drag=null};
+svg.onpointermove=e=>{
+  if(drag){const p=local(e),v=box();v.x+=drag.x-p.x;v.y+=drag.y-p.y;return}
+  const d=e.target.dataset;
+  $("#net").textContent=[d.ball||d.owner,d.net,d.class==="vip"?"盘中孔":d.class].filter(Boolean).join(" / ");
+};
+svg.onpointerleave=()=>$("#net").textContent="";
+fit();draw();
+</script>
+</html>

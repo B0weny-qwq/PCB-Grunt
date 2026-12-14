@@ -1,0 +1,77 @@
+{
+  "id": "rk3576_escape_v1",
+  "units": "mm",
+  "scope": "RK3576 FCCSP698 U1 short breakout; local geometry experiment, not a vendor capability table",
+  "release": {
+    "fabrication_allowed": false,
+    "review_balls": ["1T1", "1T2", "1T3", "2E6", "2E7", "1N21", "1N23"],
+    "pending": ["pinout_and_schematic", "power_net_aliases", "vendor_approval", "native_refill_and_DRC", "SI_PI", "timing"]
+  },
+  "stackup": {
+    "preset": "jlc_6l_3313a",
+    "source": "presets/stackups/jlc_6l_3313a.json",
+    "board_thickness_mm": 1.6,
+    "archive_layer_ids": [1, 15, 16, 17, 18, 2],
+    "escape_signal_layers": [1, 2, 16],
+    "gnd_plane_outlines_only": [15, 18]
+  },
+  "geometry_limits": {
+    "min_track_mm": 0.09,
+    "min_copper_gap_mm": 0.09,
+    "min_drill_to_foreign_copper_mm": 0.15,
+    "min_drill_edge_gap_mm": 0.20,
+    "via_pad_mm": 0.25,
+    "via_drill_mm": 0.15,
+    "via_in_pad_allowed": false,
+    "via_pad_exclusion": "All ball pads including own net, GND, supplies and unassigned pads",
+    "tolerance_mm": 0.000001
+  },
+  "routing": {
+    "short_escape_limit_mm": 10.75,
+    "preserve_nets_and_polarity": true,
+    "swap_dq_ca": false,
+    "allow_supply_merge_by_voltage_or_suffix": false,
+    "ddr_single_ended": ["DQ", "DMI", "CA"],
+    "ddr_differential": ["DQS", "CLK"],
+    "max_signals_between_ddr_guards": 2,
+    "max_inversions_on_comparable_nets": 0,
+    "preserve_existing_vias": true,
+    "additional_vias": "Only off-pad GND stitches used by inward DDR guards",
+    "preserve_signal_endpoints_lengths_layers_widths": true
+  },
+  "pdn_experiment": {
+    "ground_and_supply_lead_mm": 0.2286,
+    "ground_mesh_widths_mm": [0.2286, 0.2032, 0.1778, 0.1524, 0.1016],
+    "mesh_link_radius_mm": 2.25,
+    "ground_topology": "Keep local ball-to-via leads; join adjacent same-net GND branches as a cross grid.",
+    "supply_topology": "One fixed off-pad via per locked power net. Review common rails against schematic before joining.",
+    "signal_via_to_ground_center_max_mm": 0.635,
+    "guard_width_mm": 0.1016,
+    "guard_pitch_max_mm": 2.45,
+    "ddr_wrap_entry_x_mm": -8.05,
+    "ddr_wrap_depth_x_mm": -5.75,
+    "ddr_wrap_grid_mm": 0.025,
+    "return_seed_adjustments_mm": {
+      "top_elbow_dx": {
+        "LP4X_DMI1_A": -0.365,
+        "LP4X_DQ2_B": -0.025,
+        "LP4X_DQ3_B": -0.025,
+        "LP4X_A0_B": 0.07,
+        "LP4X_A1_B": 0.05
+      },
+      "LP4X_DQ0_B_width_joint_dx": -0.18,
+      "LP4X_DQS1_A_both_elbows_dx": 0.485,
+      "LP4X_A4_B_shoulder_dy": 0.28,
+      "LP4X_A4_B_shoulder_end_x": -7.1,
+      "shared_stitches_xy": [[-7.384, -1.5], [-6.9, 3.8615821342]]
+    },
+    "ddr_guard_termination": "Follow the signal bends to a same-layer GND ball or a through GND via; report blocked corridors separately."
+  },
+  "guidance_only": {
+    "source": "Rockchip RK3576 Hardware Design Guide, VSS and thermal layout sections",
+    "vss_top_grid_mil": 9,
+    "thermal_grid_mil": 10,
+    "ddr": "Preserve reference ground vias and continuous return paths. This test board is not a replica of the vendor DDR template.",
+    "power": "Review per-rail current, source path, decoupling and ground returns. A via count alone is not approval."
+  }
+}
