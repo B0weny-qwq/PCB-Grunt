@@ -25,8 +25,8 @@ def install(home):
 def package(path):
     deps = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
     files = {ROOT / rel for rel in ENTRY}
-    for pattern in ("src/pcb_grunt/**/*.py", "scripts/rk3576_*.py", "scripts/rk3576_*layers.html",
-                    "presets/stackups/*.json", "presets/rules/rk3576_escape.json",
+    for pattern in ("src/pcb_grunt/**/*.py", "src/pcb_grunt/fab_web/*", "scripts/rk3576_*.py", "scripts/rk3576_*layers.html",
+                    "PCB-Grunt.cmd", "examples/rk3576-eth0.csv", "presets/stackups/*.json", "presets/rules/rk3576_escape.json",
                     "presets/chips/rk3576/pinout_v1.5.json"):
         files.update(ROOT.glob(pattern))
     path.parent.mkdir(parents=True, exist_ok=True)

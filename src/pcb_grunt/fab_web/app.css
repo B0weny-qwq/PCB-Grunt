@@ -1,0 +1,168 @@
+:root {
+  --ink:#182438; --muted:#647185; --edge:#dfe5ed; --accent:#175de5;
+  --light:#f0f6ff; --ok:#087b5b; --warn:#a85400; --bad:#bd2639;
+  font:14px/1.5 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  color:var(--ink); background:#f3f5f8; font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box; letter-spacing:0}
+body,h1,h2,ul {margin:0}
+[hidden] {display:none!important}
+button,input,select {font:inherit; color:inherit; min-width:0}
+button,a,label[for],select,input[type=checkbox] {cursor:pointer}
+button,a {display:inline-flex; align-items:center; justify-content:center; gap:7px}
+button {padding:0 12px; min-height:36px; background:transparent; border:1px solid transparent; border-radius:5px; white-space:nowrap}
+button:hover:enabled {background:var(--light); color:var(--accent)}
+button:disabled {opacity:.48; cursor:not-allowed}
+:focus-visible {outline:3px solid #91beff; outline-offset:2px}
+.icon {width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; flex:none}
+.wrap {width:min(1392px,94%); margin:auto}
+header {background:#fff; border-bottom:1px solid var(--edge); position:sticky; top:0; z-index:3}
+.bar,.actions,.brand,.brand span,.status,.status>span,.row,.weights,.stack-select,.heading,h2,.switchrow,.trialbar,.end,.links {display:flex; align-items:center}
+.bar {height:68px; gap:20px}
+.brand {font-size:21px; gap:10px; white-space:nowrap}
+.brand span {background:var(--accent); border-radius:7px; color:#fff; padding:6px}
+.brand .icon {width:23px; height:23px}
+h1 {border-left:1px solid #d5dce3; padding-left:20px; font-size:16px; font-weight:500}
+.actions {margin-left:auto; gap:10px}
+.secondary {border-color:#cbd4e0; background:white}
+.primary {background:var(--accent); color:#fff; font-weight:600; padding-inline:17px}
+.primary:hover:enabled {color:white; background:#094bcc}
+.status {gap:12px; min-height:57px; color:var(--muted); font-size:13px}
+.status>span {gap:7px; overflow-wrap:anywhere}
+.sep {color:#b0bac6}
+#active {color:#394961}
+#edited {font-size:12px; color:var(--warn)}
+.units,.tabs {background:#edf0f5; display:inline-flex; padding:3px; border-radius:6px}
+.units {margin-left:auto; background:#e4e9f0}
+.units button,.tabs button {min-height:26px; padding:0 15px; font-size:13px; font-weight:600; color:var(--muted); border-radius:4px}
+.tabs button {padding:0 12px; font-size:13px}
+.units [aria-pressed=true],.tabs [aria-pressed=true] {background:white; color:var(--accent); box-shadow:0 1px 3px #14295519}
+.layout {display:grid; grid-template-columns:minmax(0,2.1fr) minmax(335px,1fr); gap:20px; padding-bottom:32px; align-items:start}
+.editor,aside {background:white; border:1px solid var(--edge); border-radius:8px; min-width:0}
+section {padding:22px 28px 24px; border-bottom:1px solid var(--edge)}
+.editor section:last-child {border-bottom:0}
+.heading,.switchrow,.trialbar {justify-content:space-between; gap:10px}
+.heading {margin-bottom:18px; min-height:25px}
+h2 {font-size:17px; font-weight:650; gap:9px}
+h2 .icon {width:20px; height:20px; color:var(--accent)}
+.link {color:var(--accent); min-height:24px; font-size:13px; padding:0; gap:5px}
+.link .icon,.links .icon {width:15px; height:15px}
+.choices {display:flex; gap:10px; flex-wrap:wrap}
+.choices button {position:relative; border:1px solid #ced7e3; border-radius:5px; min-width:70px; overflow:hidden}
+.choices button:hover:enabled {border-color:#72a6fb}
+.choices [aria-pressed=true] {color:var(--accent); border-color:var(--accent); box-shadow:inset 0 0 0 .5px var(--accent); background:var(--light); font-weight:600}
+.choices [aria-pressed=true]::after {content:""; position:absolute; right:0; bottom:0; border:8px solid transparent; border-right-color:var(--accent); border-bottom-color:var(--accent)}
+.choices [aria-pressed=true]::before {content:""; width:6px; height:3px; border:solid white; border-width:0 0 1.5px 1.5px; transform:rotate(-45deg); position:absolute; right:1px; bottom:3px; z-index:1}
+.modes {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px}
+.modes button {padding:14px 15px; flex-direction:column; align-items:flex-start; gap:6px; min-width:0}
+.modes b {display:flex; align-items:center; gap:7px; font-size:16px; font-weight:600}
+.modes .icon {width:19px; height:19px}
+.modes small {white-space:normal; text-align:left}
+.modes button span {font-size:12px; font-weight:500; color:#415678}
+.modes button[aria-pressed=true] span {color:var(--accent)}
+.meta,small,.foot,#filename,.links,#source {color:var(--muted); font-size:13px; font-weight:400}
+#source {margin-top:10px}
+.row+.row {margin-top:15px}
+.row>label {flex:0 0 118px; color:#384559}
+.row small,.switchrow small {margin-left:5px}
+.weights,.stack-select {gap:12px; flex-wrap:wrap; flex:1}
+.weights span {font-size:13px; color:var(--muted)}
+.weights span:nth-of-type(2) {margin-left:10px}
+.weights .choices button {min-width:65px}
+input:not([type=checkbox]),select,.num {background:white; border:1px solid #cfd7e2; border-radius:5px; width:100%; height:38px; padding:0 11px}
+select {max-width:345px; flex:1}
+.fields {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px 20px}
+.fields label,form label {font-size:13px; color:#435067; display:block; margin-bottom:6px}
+.num {display:flex; align-items:center; gap:8px}
+.num:focus-within,select:focus {border-color:var(--accent); box-shadow:0 0 0 2px #175de518}
+.num:has(:invalid) {border-color:var(--bad)}
+.num input[type=number] {padding:0; height:100%; border:none; outline:0; background:transparent; font-size:15px; font-weight:500}
+.num small {font-family:Consolas,monospace}
+.fields select {max-width:none; padding:0 5px; font-size:13px}
+.switchrow {margin-top:20px; padding-top:17px; border-top:1px dashed var(--edge)}
+#vip {appearance:none; border:0; margin:0; width:38px; height:22px; padding:3px; border-radius:16px; background:#bcc7d6}
+#vip::before {content:""; display:block; width:16px; height:16px; background:white; border-radius:50%; transition:transform .13s}
+#vip:checked {background:var(--accent)}
+#vip:checked::before {transform:translateX(16px)}
+#vipFields {margin-top:16px}
+aside section {padding:19px 21px}
+aside .heading {margin-bottom:13px}
+aside h2 {font-size:16px}
+aside canvas {width:100%; height:242px; display:block; background:#15232c; border-radius:5px}
+#numbers {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:16px 0 1px; text-align:center}
+#numbers>div+div {border-left:1px solid var(--edge)}
+#numbers b {display:block; font:600 18px/1.4 Consolas,monospace; margin-top:3px}
+#numbers b small {font:12px "Segoe UI",sans-serif; margin-left:4px}
+ul {list-style:none; padding:0}
+li {display:flex; gap:8px; align-items:flex-start; font-size:13px; color:#394961; margin-bottom:9px}
+li .icon {margin-top:2px; width:16px; height:16px}
+.ok {color:var(--ok)}
+.warn {color:var(--warn)}
+.bad {color:var(--bad)}
+#summary {font-size:13px; font-weight:600}
+.foot {font-size:12px; margin-top:13px}
+#filename {white-space:nowrap; text-overflow:ellipsis; overflow:hidden}
+#result:not(:empty) {margin-top:13px; font-size:13px; overflow-wrap:anywhere}
+#result b {display:block; margin-bottom:4px}
+.links {gap:15px; padding:16px 18px; flex-wrap:wrap; font-size:12px}
+a {color:inherit; text-decoration:none; gap:4px}
+a:hover {color:var(--accent)}
+dialog {width:min(450px,94%); background:#fff; color:inherit; border:0; padding:24px; border-radius:8px; box-shadow:0 20px 60px #15325435}
+dialog::backdrop {background:#11243862}
+.end {margin-top:20px; gap:10px; justify-content:flex-end}
+form label {margin-top:20px}
+#versions {max-height:60vh; overflow:auto}
+#versions button {padding:14px 10px; width:100%; text-align:left; border-top:1px solid var(--edge); border-radius:0; flex-direction:column; align-items:flex-start; white-space:normal; overflow-wrap:anywhere}
+#versions small {white-space:pre-line}
+#toast {position:fixed; z-index:4; bottom:24px; left:50%; transform:translateX(-50%); background:#16283b; color:white; padding:12px 22px; border-radius:6px; box-shadow:0 3px 18px #12253f22; width:max-content; max-width:92%; overflow-wrap:anywhere}
+@media(max-width:1180px) {
+  .layout {gap:14px}
+  section,aside section {padding:18px}
+  .row>label {flex-basis:96px}
+  .choices,.weights {gap:7px}
+  .choices button,.weights .choices button {min-width:57px; padding-inline:10px}
+  .modes button {min-width:0}
+  .modes small {font-size:12px}
+  .weights span:nth-of-type(2) {margin:0}
+}
+@media(max-width:970px) {
+  .layout {grid-template-columns:minmax(0,1fr)}
+  aside {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .preview {grid-row:span 2; border-right:1px solid var(--edge)}
+  .links {grid-column:1/-1}
+}
+@media(max-width:735px) {
+  .bar {gap:10px; height:54px}
+  .brand {font-size:17px; gap:7px}
+  .brand span {padding:5px}
+  .brand .icon {width:19px; height:19px}
+  h1 {font-size:14px; padding-left:10px}
+  .actions {position:fixed; inset:auto 0 0; background:white; border-top:1px solid var(--edge); padding:10px 3% calc(10px + env(safe-area-inset-bottom)); gap:6px; justify-content:space-between; z-index:5}
+  .actions button {padding-inline:7px; font-size:13px; gap:4px; flex:1}
+  .actions .primary {flex:1.4}
+  #toast {bottom:calc(72px + env(safe-area-inset-bottom))}
+  .layout {padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  .status {gap:6px; min-height:50px; font-size:12px}
+  #workspace,.status>.sep {display:none}
+  #active {max-width:52%; display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+  .units button {padding-inline:10px}
+  section,aside section {padding:16px}
+  h2 {font-size:16px}
+  .heading {margin-bottom:13px}
+  .modes,.fields {grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+  .modes button {gap:4px; padding:10px}
+  .modes b {font-size:15px}
+  .modes button span {font-size:11px; white-space:normal; text-align:left}
+  .row {display:block}
+  .row>label {display:block; font-size:13px; margin-bottom:7px}
+  .row>.choices {display:grid; grid-template-columns:repeat(3,1fr)}
+  .weights {display:grid; grid-template-columns:auto minmax(0,1fr)}
+  .weights .choices {display:grid; grid-template-columns:repeat(3,minmax(0,1fr))}
+  .weights .choices button {min-width:0; font-size:13px}
+  .stack-select {gap:6px}
+  .stack-select select {padding:0 5px; font-size:13px}
+  .fields label {font-size:12px}
+  aside {display:block}
+  .preview {border-right:0}
+  .links {gap:10px}
+}

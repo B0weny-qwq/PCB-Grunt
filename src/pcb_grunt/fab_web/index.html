@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工艺配置 · PCB Grunt</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="icons.svg">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><div class="bar wrap">
+    <strong class="brand"><span data-icon="cpu"></span>PCB Grunt</strong>
+    <h1>工艺配置</h1>
+    <div class="actions">
+      <button id="library" data-icon="folder-open">我的方案</button>
+      <button id="save" class="secondary" data-icon="save">另存方案</button>
+      <button id="apply" class="primary" data-icon="check">应用到求解器</button>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <div class="status">
+      <span data-icon="folder-code" id="workspace"></span><span class="sep">/</span>
+      <span id="active"></span><span id="edited" hidden>未应用</span>
+      <div class="units" aria-label="尺寸单位">
+        <button data-unit="mil" aria-pressed="true">mil</button><button data-unit="mm" aria-pressed="false">mm</button>
+      </div>
+    </div>
+    <div class="layout">
+      <div class="editor">
+        <section>
+          <div class="heading"><h2 data-icon="sliders-horizontal">工艺选型</h2>
+            <button class="link" id="native" data-icon="file-input">导入嘉立创规则</button>
+            <input type="file" id="nativeFile" accept=".json" hidden>
+          </div>
+          <div id="modes" class="choices modes"></div>
+          <div id="source" hidden></div>
+        </section>
+        <section>
+          <div class="heading"><h2 data-icon="layers">板材与叠层</h2><span class="meta">FR-4 · 嘉立创</span></div>
+          <div class="row"><label>铜层数</label><div class="choices" id="count"></div></div>
+          <div class="row"><label>板厚 <small>mm</small></label><div class="choices" id="thickness"></div></div>
+          <div class="row"><label>成品铜厚</label><div class="weights">
+            <span>外层</span><div class="choices" id="outer"></div>
+            <span>内层</span><div class="choices" id="inner"></div>
+          </div></div>
+          <div class="row"><label for="stack">叠层结构</label>
+            <div class="stack-select"><select id="stack"></select>
+            <button class="link" id="details" data-icon="scan-line">查看叠层</button></div>
+          </div>
+        </section>
+        <section>
+          <div class="heading"><h2 data-icon="route">布线与过孔</h2>
+            <button class="link" id="reset" data-icon="rotate-ccw">恢复默认</button>
+          </div>
+          <div id="geometry" class="fields"></div>
+          <div class="switchrow">
+            <label for="vip">允许盘中孔 <small>Via in Pad</small></label>
+            <input type="checkbox" id="vip" role="switch">
+          </div>
+          <div id="vipFields" class="fields" hidden></div>
+        </section>
+      </div>
+      <aside>
+        <section class="preview">
+          <div class="heading"><h2 data-icon="drafting-compass">尺寸预览</h2>
+            <div class="tabs"><button data-view="via" aria-pressed="true">过孔</button><button data-view="layers" aria-pressed="false">叠层</button></div>
+          </div>
+          <canvas id="drawing" role="img" aria-label="过孔尺寸与叠层剖面"></canvas>
+          <div id="numbers"></div>
+        </section>
+        <section>
+          <div class="heading"><h2 data-icon="list-checks">规则检查</h2><span id="summary"></span></div>
+          <ul id="checks" aria-live="polite"></ul>
+          <div class="foot">仅检查局部几何，非整板 DRC 或报价。</div>
+        </section>
+        <section class="trial">
+          <div class="heading"><h2 data-icon="cpu">BGA 扇出试算</h2><button class="link" id="load" data-icon="folder-open">选择球表</button></div>
+          <input id="ballFile" type="file" accept=".json" hidden>
+          <div class="trialbar"><span id="filename">RK3576 · ETH0 示例</span><button id="example" class="link" hidden>用示例</button><button id="run" class="secondary" data-icon="play" disabled>试算</button></div>
+          <div id="result" aria-live="polite"></div>
+        </section>
+        <div class="links">
+          <a href="https://www.jlc.com/portal/vtechnology.html" target="_blank" rel="noreferrer" data-icon="external-link">嘉立创工艺能力</a>
+          <a href="https://jlcpcb.com/impedance" target="_blank" rel="noreferrer" data-icon="external-link">叠层表</a>
+          <a href="https://pcb.jlc.com/newOrder/" target="_blank" rel="noreferrer" data-icon="external-link">计价器</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <dialog id="naming"><form>
+    <h2>另存方案</h2><label for="name">方案名称</label>
+    <input type="text" id="name" required maxlength="48" autocomplete="off">
+    <div class="end"><button type="button" data-close>取消</button><button class="primary" data-icon="save">保存</button></div>
+  </form></dialog>
+  <dialog id="saved"><div class="heading"><h2>我的方案</h2><button data-close data-icon="x" title="关闭" aria-label="关闭"></button></div>
+    <div id="versions"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

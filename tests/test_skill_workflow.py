@@ -81,6 +81,10 @@ def test_local_binding_and_portable_package(tmp_path):
     invoke(tmp_path, "--archive", "bundle.zip", script=PACKAGE)
     with zipfile.ZipFile(tmp_path / "bundle.zip") as bundle:
         assert not bundle.testzip()
+        for file in ("index.html", "app.css", "app.js", "icons.svg", "LICENSE-lucide"):
+            assert "pcb-grunt/src/pcb_grunt/fab_web/" + file in bundle.namelist()
+        assert "pcb-grunt/examples/rk3576-eth0.csv" in bundle.namelist()
+        assert "pcb-grunt/PCB-Grunt.cmd" in bundle.namelist()
         assert not any("local-project" in n or "/work/" in n or n.endswith((".epro2", ".mp4"))
                        for n in bundle.namelist())
         bundle.extractall(tmp_path)

@@ -1,6 +1,6 @@
 # PCB Grunt
 
-[简体中文](README.md) · **English** · [Quick start](#quick-start) · [Gallery](#gallery) · [Agent Skill](SKILL.md)
+[简体中文](README.md) · **English** · [Process editor](#process-editor) · [Quick start](#quick-start) · [Gallery](#gallery) · [Agent Skill](SKILL.md)
 
 **Sketch the first few millimeters of a dense BGA breakout.**
 
@@ -41,6 +41,22 @@ python -m venv .venv
 
 From the repository root, run `.\.venv\Scripts\python.exe -m pip install -e ".[dev]"` on Windows or `.venv/bin/python -m pip install -e ".[dev]"` on macOS / Linux. The launcher picks up `.venv` automatically.
 
+### Process editor
+
+On Windows, double-click [PCB-Grunt.cmd](PCB-Grunt.cmd). Alternatively, run:
+
+```sh
+python scripts/pcb_workflow.py cli fab ui
+```
+
+![Process editor with a live via preview](docs/assets/fab-ui.png)
+
+Choose the layer count, board thickness, copper weight and stackup. These are **project presets**, not price tiers. For six layers with 1 oz outer copper, Default uses 4/4 mil tracks and clearance, with a 12/18 mil drill/pad. Tight keeps a 0.30 mm drill with a 0.40 mm pad. Small uses 0.20/0.35 mm. Both use 0.09 mm width and clearance. Custom also accepts JLCEDA Pro outer-layer rules exported in mil, taking the largest applicable clearance. Via-in-pad requires separate permission.
+
+**试算** runs the built-in ETH0 example or a local `balls.json` against the draft. **另存方案** saves a copy. **应用到求解器** sets the profile for `cli bga solve` and `cli fab emit-rules` in the same working directory. Explicit `--stackup` wins. Profiles live in `output/fab-profiles/`. No source PCB or fixed CleanBGA study is changed.
+
+Sources checked 2026-12-15: [JLC fabrication capabilities](https://www.jlc.com/portal/vtechnology.html) and [JLCPCB stackups](https://jlcpcb.com/impedance). Seven 1.6 mm four- and six-layer stacks are included. Other combinations are custom. No legacy impedance or delay profile is assumed. JLC script arguments record geometry, not native DRC changes. Verify the [actual quote](https://pcb.jlc.com/newOrder/).
+
 ### 1. Pick a mux group
 
 ```sh
@@ -75,12 +91,12 @@ python scripts/pcb_workflow.py pins --assignment examples/rk3576-eth0.csv --out 
 ### 3. Sketch the breakout
 
 ```sh
-python scripts/pcb_workflow.py cli bga solve --spec output/eth0/balls.json --stackup jlc_6l_3313a --out-dir output/sketch
+python scripts/pcb_workflow.py cli bga solve --spec output/eth0/balls.json --out-dir output/sketch
 ```
 
-Open `output/sketch/l1_fanout.png` for the top-layer sketch and `fanout_result.json` for the segments and via positions. This example produced **3 direct top-layer escapes and 11 candidate vias**. Only `OPTIMAL` and `FEASIBLE` in `metrics.solver_status` indicate a solution to the model.
+Open `output/sketch/l1_fanout.png` for the top-layer sketch and `fanout_result.json` for the segments and via positions. Applying Small with via-in-pad enabled produced **3 direct escapes, 6 ordinary vias and 5 vias in pads**. Without permission, B9 through B13 have no candidate site. Only `OPTIMAL` and `FEASIBLE` in `metrics.solver_status` indicate a solution. Infeasible runs retain diagnostics and exit nonzero.
 
-The generic solver uses OR-Tools CP-SAT to select via sites and share vias between nearby power or ground balls on the same net. It can select via-in-pad. **Do not use this prototype for a process that prohibits via-in-pad.** Stackup presets are model inputs, not quotes or fabrication guarantees.
+The generic solver uses OR-Tools CP-SAT to select via sites and share vias between nearby power or ground balls on the same net. Without an active profile the CLI uses the legacy `jlc_6l_3313a` preset. `pofv_free` never grants permission. Explicit overrides: `--allow-via-in-pad` or `--no-via-in-pad`.
 
 ## Use as a Skill
 

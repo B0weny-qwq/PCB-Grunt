@@ -1,6 +1,6 @@
 # PCB Grunt
 
-**简体中文** · [English](README.en.md) · [快速开始](#快速开始) · [效果预览](#效果预览) · [Agent Skill](SKILL.md)
+**简体中文** · [English](README.en.md) · [工艺配置](#工艺配置) · [快速开始](#快速开始) · [效果预览](#效果预览) · [Agent Skill](SKILL.md)
 
 **给高密度 BGA 做一版能动手改的扇出草图。**
 
@@ -41,6 +41,29 @@ python -m venv .venv
 
 在仓库根目录安装依赖。Windows 用 `.\.venv\Scripts\python.exe -m pip install -e ".[dev]"`，macOS / Linux 用 `.venv/bin/python -m pip install -e ".[dev]"`。下面的脚本会自动使用 `.venv`。
 
+### 工艺配置
+
+Windows 双击 [PCB-Grunt.cmd](PCB-Grunt.cmd)，或在要保存方案的工程目录运行：
+
+```sh
+python scripts/pcb_workflow.py cli fab ui
+```
+
+![嘉立创工艺配置与过孔尺寸预览](docs/assets/fab-ui.png)
+
+选层数、板厚、铜厚和叠层，再选工艺。以下是 **PCB Grunt 的项目预设**，不是嘉立创收费档位。示例按六层、外层 1 oz 列出，尺寸为 **钻孔 / 孔盘外径**。
+
+| 选型 | 线宽 / 线距 | 通孔 | 用途 |
+| --- | --- | --- | --- |
+| 默认 | 4 / 4 mil | 12 / 18 mil | 常规起点 |
+| 极限 | 0.09 / 0.09 mm | 0.30 / 0.40 mm | 保留常规钻孔，缩小焊环，需复核余量 |
+| 小孔 | 0.09 / 0.09 mm | 0.20 / 0.35 mm | 高密度试算，可能加价 |
+| 自定义 | 独立设置 | 独立设置 | 可读取嘉立创专业版以 mil 导出的外层 Track、Safe Spacing、Via Size 和孔距，异网间距取相关项最大值 |
+
+**试算**只使用当前草稿，可直接跑内置 ETH0 或选自己的 `balls.json`。**另存方案**只存副本。**应用到求解器**后，同目录下的 `cli bga solve` 与 `cli fab emit-rules` 自动使用当前方案，显式 `--stackup` 优先。记录保存在当前目录的 `output/fab-profiles/`，不改 PCB，不影响固定 CleanBGA 重建。盘中孔默认关闭，单独授权。
+
+数据来源（2026-12-15）：[嘉立创硬板工艺能力](https://www.jlc.com/portal/vtechnology.html)、[JLCPCB 叠层表](https://jlcpcb.com/impedance)。内置 7 个四层或六层 1.6 mm 叠层，其他组合标为自定义。GUI 方案不套用旧示例的阻抗或延时；嘉立创脚本参数仅记录几何约束，不写入原生 DRC。报价以[实际计价](https://pcb.jlc.com/newOrder/)为准。
+
 ### 1. 选一组引脚
 
 ```sh
@@ -75,12 +98,12 @@ python scripts/pcb_workflow.py pins --assignment examples/rk3576-eth0.csv --out 
 ### 3. 试一次扇出
 
 ```sh
-python scripts/pcb_workflow.py cli bga solve --spec output/eth0/balls.json --stackup jlc_6l_3313a --out-dir output/sketch
+python scripts/pcb_workflow.py cli bga solve --spec output/eth0/balls.json --out-dir output/sketch
 ```
 
-打开 `output/sketch/l1_fanout.png` 看顶层草图，在 `fanout_result.json` 中查看孔位和线段。示例实测：**3 根顶层直出、11 个过孔候选**。只有 `metrics.solver_status` 为 `OPTIMAL` 或 `FEASIBLE` 才表示当前模型有解。
+打开 `output/sketch/l1_fanout.png` 看顶层草图，在 `fanout_result.json` 中查看孔位和线段。示例实测：GUI 选「小孔」并允许盘中孔后，**3 根顶层直出、6 个普通孔、5 个盘中孔**。关闭盘中孔时 `B9` 至 `B13` 没有候选孔位。只有 `metrics.solver_status` 为 `OPTIMAL` 或 `FEASIBLE` 才表示当前模型有解；无解会保留诊断并返回非零退出码。
 
-通用求解器用 OR-Tools CP-SAT 选择孔位和同网电源、地的共孔方案。它可能选择盘中孔，**不适用于禁止盘中孔的工艺**。叠层预设是计算输入，不是工厂报价或可制造性承诺。
+通用求解器用 OR-Tools CP-SAT 选择孔位和同网电源、地的共孔方案。没有应用过 GUI 方案时，CLI 仍读取旧示例 `jlc_6l_3313a`，但不再根据 `pofv_free` 推断许可。临时覆盖用 `--allow-via-in-pad` 或 `--no-via-in-pad`。
 
 ## 作为 Skill 使用
 

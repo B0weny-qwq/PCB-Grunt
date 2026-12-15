@@ -162,11 +162,13 @@ def build_rules_js(
     """Build single-shot invoke script to create NetClasses, Differential Pairs, and Equal-Length Groups."""
     payload = {
         "stackupCode": stackup.code,
+        "geometryMm": {k: v for k, v in stackup.design_rules.model_dump().items() if k.endswith("_mm")},
+        "allowViaInPad": stackup.allow_via_in_pad,
         "netClasses": [
             {"name": "SE_50", "color": {"r": 0, "g": 180, "b": 255, "alpha": 1}},
             {"name": "DIFF_90_USB", "color": {"r": 255, "g": 165, "b": 0, "alpha": 1}},
             {"name": "DIFF_100_HS", "color": {"r": 220, "g": 0, "b": 220, "alpha": 1}},
-        ],
+        ] if stackup.impedance_profiles else [],
         "diffPairs": [{"name": n, "p": p, "n": neg} for (n, p, neg) in (diff_pairs or [])],
         "equalGroups": [{"name": k, "nets": v} for k, v in (equal_groups or {}).items()],
     }

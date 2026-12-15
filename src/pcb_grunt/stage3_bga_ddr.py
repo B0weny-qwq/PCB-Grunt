@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+import shapely as sh
 from ortools.sat.python import cp_model
 
 from .adapters.kicad import parse_kicad_pcb_geometry
@@ -41,13 +42,16 @@ def analyze_bga_pitch(balls: list[BgaBall], stackup: StackupPreset) -> dict[str,
     unique_pitches = sorted({round(p, 2) for p in pitches})
     cap_by_pitch = {}
     for p in unique_pitches:
-        pad_d = 0.22 if p <= 0.45 else 0.28
+        pad_d = max(b.diameter_mm for b, pitch in zip(balls, pitches) if round(pitch, 2) == p)
         traces = max(0, int(math.floor((p - pad_d - s) / (w + s))))
-        dogbone_ok = (p * math.sqrt(2) - pad_d - dr.recommended_via_pad_mm) >= 2 * s
+        dogbone_ok = p * math.sqrt(2) >= pad_d + max(
+            dr.recommended_via_pad_mm + 2 * s,
+            dr.recommended_via_drill_mm + 2 * dr.min_hole_to_copper_mm,
+        )
         cap_by_pitch[f"{p:.2f}mm"] = {
             "traces_between_pads_on_L1": traces,
             "dogbone_through_via_ok": dogbone_ok,
-            "pofv_via_in_pad_recommended": (not dogbone_ok) and stackup.pofv_free,
+            "pofv_via_in_pad_recommended": (not dogbone_ok) and stackup.allow_via_in_pad,
         }
 
     return {
@@ -121,12 +125,16 @@ def solve_bga_fanout_mvp(
 
     # Step 2: OR-Tools CP-SAT for inner balls (POFV vs 4-quadrant dogbone + same-net PDN sharing)
     model = cp_model.CpModel()
-    via_pad = dr.pofv_via_pad_mm if stackup.pofv_free else dr.recommended_via_pad_mm
-    via_drill = dr.pofv_via_drill_mm if stackup.pofv_free else dr.recommended_via_drill_mm
-    min_via_cc = via_pad + dr.bga_neckdown_clearance_mm
+    gap = dr.bga_neckdown_clearance_mm
+    hole_gap = dr.min_hole_to_copper_mm
+
+    def via_size(tag):
+        if tag == "POFV":
+            return dr.pofv_via_pad_mm, dr.pofv_via_drill_mm
+        return dr.recommended_via_pad_mm, dr.recommended_via_drill_mm
 
     # Build candidate sites for each inner ball
-    # Site 0: POFV (if free), Sites 1..4: diagonal dogbone NE/NW/SE/SW
+    # POFV is an explicit project decision, independent of vendor pricing.
     candidates: dict[int, list[tuple[str, float, float]]] = {}
     vars_choice: dict[tuple[int, int], cp_model.IntVar] = {}
     share_vars: dict[tuple[int, int], cp_model.IntVar] = {}
@@ -139,21 +147,21 @@ def solve_bga_fanout_mvp(
         )
         off = local_p * 0.5
         cands: list[tuple[str, float, float]] = []
-        if stackup.pofv_free:
-            cands.append(("POFV", round(b.x_mm, 4), round(b.y_mm, 4)))
-        for tag, sx, sy in (("NE", off, off), ("NW", -off, off), ("SE", off, -off), ("SW", -off, -off)):
+        sites = [("NE", off, off), ("NW", -off, off), ("SE", off, -off), ("SW", -off, -off)]
+        if stackup.allow_via_in_pad:
+            sites.append(("POFV", 0, 0))
+        for tag, sx, sy in sites:
             vx, vy = round(b.x_mm + sx, 4), round(b.y_mm + sy, 4)
-            # Reject dogbone candidate if it collides with any OTHER ball pad of different net
-            pad_clash = any(
-                o.ball != b.ball
-                and o.net != b.net
-                and math.hypot(vx - o.x_mm, vy - o.y_mm) < (via_pad + o.diameter_mm) / 2.0 + dr.bga_neckdown_clearance_mm * 0.9
-                for o in balls
-            )
-            if not pad_clash:
+            pad, drill = via_size(tag)
+            foreign = max(pad / 2 + gap, drill / 2 + hole_gap)
+            for o in balls:
+                if tag == "POFV" and o is b:
+                    continue
+                limit = pad / 2 if o.net == b.net else foreign
+                if math.hypot(vx - o.x_mm, vy - o.y_mm) + 1e-9 < o.diameter_mm / 2 + limit:
+                    break
+            else:
                 cands.append((tag, vx, vy))
-        if not cands:
-            cands.append(("POFV", round(b.x_mm, 4), round(b.y_mm, 4)))
         candidates[idx] = cands
         for c_i in range(len(cands)):
             vars_choice[(idx, c_i)] = model.new_bool_var(f"v_{idx}_{c_i}")
@@ -177,33 +185,56 @@ def solve_bga_fanout_mvp(
     for i in range(len(inner_balls)):
         own = has_own_via[i]
         model.add(sum(vars_choice[(i, c_i)] for c_i in range(len(candidates[i]))) == own)
-        sh = [share_vars[(i, j)] for j in pdn_neighbors[i]]
-        model.add(own + sum(sh) == 1)
+        shares = [share_vars[(i, j)] for j in pdn_neighbors[i]]
+        model.add(own + sum(shares) == 1)
         for j in pdn_neighbors[i]:
             model.add(share_vars[(i, j)] <= has_own_via[j])
 
-    # Pairwise via-to-via clearance constraints for different nets (spatial pre-filter keeps 698-ball solve < 2s)
-    n_inner = len(inner_balls)
-    for i in range(n_inner):
-        bi = inner_balls[i]
-        for j in range(i + 1, n_inner):
-            bj = inner_balls[j]
-            if bi.net == bj.net:
-                continue
-            if abs(bi.x_mm - bj.x_mm) > 1.3 or abs(bi.y_mm - bj.y_mm) > 1.3:
-                continue
-            for ci, (_, xi, yi) in enumerate(candidates[i]):
-                for cj, (_, xj, yj) in enumerate(candidates[j]):
-                    if math.hypot(xi - xj, yi - yj) < min_via_cc:
-                        model.add(vars_choice[(i, ci)] + vars_choice[(j, cj)] <= 1)
+    # Use centerlines, not polygon approximations. A drill must clear even same-net
+    # drills; copper and hole-to-copper clearances only apply across nets.
+    # (geometry, net, copper radius, drill radius, selection variable or constant)
+    items = [(sh.Point(b.x_mm, b.y_mm), b.net, b.diameter_mm / 2, 0, 1) for b in balls]
+    pad_count = len(items)
+    for seg in segments:
+        line = sh.LineString([(seg.x1_mm, seg.y1_mm), (seg.x2_mm, seg.y2_mm)])
+        items.append((line, seg.net, seg.width_mm / 2, 0, 1))
+    for (i, ci), var in vars_choice.items():
+        tag, x, y = candidates[i][ci]
+        pad, drill = via_size(tag)
+        b = inner_balls[i]
+        items.append((sh.Point(x, y), b.net, pad / 2, drill / 2, var))
+        if tag != "POFV":
+            line = sh.LineString([(b.x_mm, b.y_mm), (x, y)])
+            items.append((line, b.net, dr.bga_neckdown_width_mm / 2, 0, var))
+    for (i, j), var in share_vars.items():
+        line = sh.LineString([(inner_balls[k].x_mm, inner_balls[k].y_mm) for k in (i, j)])
+        items.append((line, inner_balls[i].net, dr.safe_trace_width_mm / 2, 0, var))
+    shapes = [item[0] for item in items]
+    reach = 2 * max(item[2] for item in items) + max(gap, hole_gap, dr.min_hole_gap_mm)
+    tree = sh.STRtree(shapes)
+    for offset, j in tree.query(shapes[pad_count:], predicate="dwithin", distance=reach).T:
+        i = offset + pad_count
+        if j >= i:
+            continue
+        a, net, ra, da, va = items[i]
+        b, other, rb, db, vb = items[j]
+        limit = da + db + dr.min_hole_gap_mm if da and db else 0
+        if net != other:
+            limit = max(limit, ra + rb + gap)
+            if da:
+                limit = max(limit, da + rb + hole_gap)
+            if db:
+                limit = max(limit, db + ra + hole_gap)
+        if limit and a.distance(b) + 1e-9 < limit:
+            model.add(va + vb <= 1)
 
-    # Objective: minimize total vias (frees backside cap room!) + slight preference for POFV on tight pitch & outward dogbone
+    # Prefer a short outward dogbone to a via in pad.
     obj_terms = []
     for i, bi in enumerate(inner_balls):
         obj_terms.append(100 * has_own_via[i])
         for ci, (tag, vx, vy) in enumerate(candidates[i]):
             if tag == "POFV":
-                obj_terms.append(10 * vars_choice[(i, ci)])
+                obj_terms.append(40 * vars_choice[(i, ci)])
             else:
                 # Prefer fanning outward away from BGA center
                 outward = math.hypot(vx - cx, vy - cy) - math.hypot(bi.x_mm - cx, bi.y_mm - cy)
@@ -225,6 +256,7 @@ def solve_bga_fanout_mvp(
             if solver.value(has_own_via[i]) == 1:
                 for ci, (tag, vx, vy) in enumerate(candidates[i]):
                     if solver.value(vars_choice[(i, ci)]) == 1:
+                        via_pad, via_drill = via_size(tag)
                         vias.append(
                             ViaItem(
                                 net=bi.net,
@@ -272,6 +304,9 @@ def solve_bga_fanout_mvp(
         "total_active_balls": len(outer_balls) + len(inner_balls),
         "l1_direct_escapes": len(outer_balls),
         "vias_placed": placed_vias,
+        "via_in_pad_count": sum(v.via_type == "POFV" for v in vias),
+        "allow_via_in_pad": stackup.allow_via_in_pad,
+        "no_site_balls": [b.ball for i, b in enumerate(inner_balls) if not candidates[i] and not pdn_neighbors[i]],
         "pdn_shared_bridges": shared_bridges,
         "via_reduction_pct": round(100.0 * shared_bridges / max(1, len(inner_balls)), 1),
     }

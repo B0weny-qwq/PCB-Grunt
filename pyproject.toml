@@ -28,3 +28,6 @@ pcb-grunt = "pcb_grunt.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+pcb_grunt = ["fab_web/*"]

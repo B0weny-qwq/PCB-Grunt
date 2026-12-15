@@ -13,6 +13,7 @@ from .adapters.jlc_cli import get_part_info, search_parts
 from .adapters.kicad import import_reference_board, run_kicad_drc
 from .chips.rk3576_importer import import_rk3576_pinout_xlsx, query_chip_pinout, render_chip_ballmap
 from .ir import BgaBall, PinAssignment, TimingGroupSpec
+from .fab_profiles import active_file
 from .stage1_pinmux import load_pinout_table, validate_pinmux
 from .stage2_fab_bom import emit_fab_rules, list_stackup_presets, load_stackup_preset
 from .stage3_bga_ddr import (
@@ -143,6 +144,17 @@ def cmd_list_stackups() -> None:
     _print_json({"presets": list_stackup_presets()})
 
 
+@fab_app.command("ui")
+def cmd_fab_ui(
+    port: int = typer.Option(8765, min=0, max=65535),
+    browser: bool = typer.Option(True, "--open/--no-open"),
+) -> None:
+    """Open the local process editor, profile library and BGA trial solver."""
+    from .fab_ui import serve
+
+    serve(port, browser)
+
+
 @fab_app.command("bom-search")
 def cmd_bom_search(
     query: str = typer.Argument(..., help="Search query e.g. '100nF 0402'"),
@@ -164,12 +176,12 @@ def cmd_bom_info(lcsc_id: str = typer.Argument(..., help="LCSC part ID e.g. C152
 
 @fab_app.command("emit-rules")
 def cmd_emit_rules(
-    stackup: str = typer.Option("jlc_6l_3313a", help="Stackup preset ID or JSON path"),
+    stackup: Optional[str] = typer.Option(None, help="Override active process with preset ID or JSON path"),
     target: str = typer.Option("both", help="kicad | jlceda | both"),
     out_dir: Path = typer.Option(Path("work/rules"), help="Output directory"),
 ) -> None:
     """Emit JLCPCB 3313/3313A impedance rules (.kicad_dru / NetClass JSON / JLCEDA invoke JS)."""
-    preset = load_stackup_preset(stackup)
+    preset = load_stackup_preset(stackup or str(active_file() or "jlc_6l_3313a"))
     _print_json(emit_fab_rules(preset, target, out_dir))
 
 
@@ -202,14 +214,17 @@ def cmd_extract_ddr(
 @bga_app.command("solve")
 def cmd_bga_solve(
     spec: Path = typer.Option(..., help="BGA balls JSON file"),
-    stackup: str = typer.Option("jlc_6l_3313a", help="Stackup preset ID"),
+    stackup: Optional[str] = typer.Option(None, help="Override active process with preset ID or JSON path"),
+    allow_via_in_pad: Optional[bool] = typer.Option(None, "--allow-via-in-pad/--no-via-in-pad"),
     out_dir: Path = typer.Option(Path("work/stage3"), help="Output directory"),
 ) -> None:
     """Analyze mixed-pitch capacity, run OR-Tools CP-SAT BGA fanout MVP, and render L1 PNG."""
     raw = json.loads(spec.read_text(encoding="utf-8"))
     chip = raw.get("chip", "RK3566")
     balls = [BgaBall.model_validate(b) for b in raw["balls"]]
-    preset = load_stackup_preset(stackup)
+    preset = load_stackup_preset(stackup or str(active_file() or "jlc_6l_3313a"))
+    if allow_via_in_pad is not None:
+        preset = type(preset).model_validate({**preset.model_dump(), "allow_via_in_pad": allow_via_in_pad})
 
     pitch_info = analyze_bga_pitch(balls, preset)
     result = solve_bga_fanout_mvp(chip, balls, preset)
@@ -219,13 +234,17 @@ def cmd_bga_solve(
     res_json.write_text(result.model_dump_json(indent=2), encoding="utf-8")
     png = render_bga_comparison([(f"{chip} Solver ({preset.code})", result)], out_dir / "l1_fanout.png")
 
+    solved = result.metrics["solver_status"] in ("OPTIMAL", "FEASIBLE")
     _print_json({
-        "ok": True,
+        "ok": solved,
+        "profile": preset.id,
         "pitch_analysis": pitch_info,
         "metrics": result.metrics,
         "result_json": str(res_json),
         "comparison_png": str(png),
     })
+    if not solved:
+        raise typer.Exit(1)
 
 
 @bga_app.command("escape-jlc")

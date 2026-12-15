@@ -21,9 +21,11 @@ description: 根据硬件接口需求查 Pinmux、校验引脚复用和电压域
 4. `python -B $run pins --assignment draft.csv --out run-pins`。可选 `--pinout pins.json --chip 型号`，平面 CSV/XLSX 引脚表须给 `--chip`。非零退出时先看 `violations` 或错误，不能当作锁脚成功。报告中的 `unspecified_voltage` 是已知电压域但未填电压的球，`missing_power_domain` 是引脚库缺少电压域的信号球，两者均不能当作已通过电压检查。未分配不等于已确认可释放。改动原锁脚前需工程师确认。
 5. 交付 `pinmux.json`、`pinmap.csv`（球号到网络、接口及封装方位，不是完整原理图网表）。JSON 引脚库有完整坐标和直径时另出 `balls.json`。`edge` 表示球所在区域，不是对端位置；不要凭空给出器件坐标。
 
-### 新封装的初步草图
+### 工艺配置与新封装草图
 
-在核实坐标方向、球径与实际焊盘差异、叠层和盘中孔许可后，使用 `python -B $run cli bga solve --spec run-pins/balls.json --stackup jlc_6l_3313a --out-dir run-sketch`。只生成 `fanout_result.json` 和 `l1_fanout.png`。检查 `metrics.solver_status`，仅 `OPTIMAL/FEASIBLE` 是有解。通用原型可能选盘中孔，不能用于要求禁止盘中孔的方案。它不是下面的 RK3576 专用路径，也不会自动完成高速总线、包地和整板连接。
+在目标项目目录执行 `python -B $run cli fab ui`，或双击仓库下 `PCB-Grunt.cmd`。GUI 选默认、极限、小孔或自定义，试算不改设置。「应用到求解器」后同一目录的通用求解和 `cli fab emit-rules` 自动读取 `output/fab-profiles/`，不要再传固定 `--stackup` 覆盖用户选择。盘中孔独立授权；`pofv_free` 不是许可。极限档保留 0.30 mm 钻孔，不承诺免加价。GUI 方案不含阻抗、时延签核数据，不改变专用板重建。
+
+在核实坐标方向、球径与实际焊盘差异、叠层和盘中孔许可后，使用 `python -B $run cli bga solve --spec run-pins/balls.json --out-dir run-sketch`。只生成 `fanout_result.json` 和 `l1_fanout.png`。未应用方案时为旧 `jlc_6l_3313a` 预设、禁止盘中孔。检查 `metrics.solver_status` 和 `no_site_balls`，仅 `OPTIMAL/FEASIBLE` 是有解。无解先报告，不能擅自启用盘中孔或小孔。它不是下面的 RK3576 专用路径，也不会自动完成高速总线、包地和整板连接。
 
 ### RK3576 CleanBGA 样板
 

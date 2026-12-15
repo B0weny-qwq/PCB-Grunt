@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from typing import Any, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 # ---------- Stage 2: Stackup & Fab Rules ----------
 
 class FabDesignRules(BaseModel):
+    model_config = {"allow_inf_nan": False}
+
     min_trace_width_mm: float
     min_trace_width_mil: float
     safe_trace_width_mm: float
@@ -22,7 +24,23 @@ class FabDesignRules(BaseModel):
     recommended_via_pad_mm: float
     pofv_via_drill_mm: float
     pofv_via_pad_mm: float
+    min_hole_gap_mm: float = 0.2
+    min_hole_to_copper_mm: float = 0.17
     via_z_delay_ps_per_mm: float = 6.8
+
+    @model_validator(mode="after")
+    def check_dimensions(self):
+        if min(self.model_dump().values()) <= 0:
+            raise ValueError("工艺尺寸必须为正数")
+        if min(self.safe_trace_width_mm, self.bga_neckdown_width_mm) < self.min_trace_width_mm:
+            raise ValueError("常规线宽、扇出线宽不能小于最小线宽")
+        if self.bga_neckdown_clearance_mm < self.min_clearance_mm:
+            raise ValueError("扇出间距不能小于最小间距")
+        if self.recommended_via_pad_mm <= self.recommended_via_drill_mm:
+            raise ValueError("孔盘外径必须大于钻孔直径")
+        if self.recommended_via_drill_mm < self.min_via_drill_mm:
+            raise ValueError("钻孔直径低于最小孔径")
+        return self
 
 
 class LayerSpec(BaseModel):
@@ -52,16 +70,26 @@ class ImpedanceProfile(BaseModel):
 
 
 class StackupPreset(BaseModel):
-    id: str
+    id: str = Field(pattern=r"^[A-Za-z0-9_-]+$")
     vendor: str
     code: str
     board_thickness_mm: float
     copper_layers: int
-    pofv_free: bool
+    pofv_free: bool | None = None
+    allow_via_in_pad: bool = Field(default=False, strict=True)
     description: str = ""
     design_rules: FabDesignRules
     layers: list[LayerSpec]
     impedance_profiles: dict[str, ImpedanceProfile]
+
+    @model_validator(mode="after")
+    def check_stackup(self):
+        if len(self.layers) != self.copper_layers or self.copper_layers < 2:
+            raise ValueError("叠层与铜层数不匹配")
+        dr = self.design_rules
+        if self.allow_via_in_pad and not dr.pofv_via_pad_mm > dr.pofv_via_drill_mm >= dr.min_via_drill_mm:
+            raise ValueError("盘中孔须满足孔径下限且留有焊环")
+        return self
 
     def layer_delay_ps_per_mm(self, layer_name: str) -> float:
         for layer in self.layers:

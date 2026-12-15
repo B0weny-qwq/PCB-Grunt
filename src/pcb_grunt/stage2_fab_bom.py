@@ -68,6 +68,7 @@ def emit_fab_rules(stackup: StackupPreset, target: str, out_dir: Path) -> dict[s
         "ok": True,
         "stackup": stackup.code,
         "pofv_free": stackup.pofv_free,
+        "allow_via_in_pad": stackup.allow_via_in_pad,
         "layer_delays_ps_per_mm": delay_table,
         "artifacts": artifacts,
     }
